@@ -81,6 +81,7 @@ export function parseConfig( raw ) {
 				required_when: condition( item.required_when ),
 				help: typeof item.help === 'string' ? item.help : null,
 				validate,
+				max_size: sizeLimit( item.max_size ),
 			};
 		} );
 	const known = new Set( items.map( ( item ) => item.key ) );
@@ -92,7 +93,82 @@ export function parseConfig( raw ) {
 					items: step.items.filter( ( key ) => known.has( key ) ),
 				} ) )
 		: [];
-	return { items, steps };
+	return { items, steps, max_post: sizeLimit( data.max_post ) };
+}
+
+/**
+ * A size limit from the config: `{ bytes, text }` with a positive byte count, else null.
+ *
+ * @param {unknown} raw Raw limit.
+ * @return {?{bytes: number, text: string}} Limit.
+ */
+function sizeLimit( raw ) {
+	return raw &&
+		Number.isFinite( raw.bytes ) &&
+		raw.bytes > 0 &&
+		typeof raw.text === 'string'
+		? { bytes: raw.bytes, text: raw.text }
+		: null;
+}
+
+/**
+ * Size problems of the chosen files, with the server's messages: a file over its item's limit
+ * (Uploads::check()), or files that together pass post_max_size, which PHP would drop along with
+ * every typed value (that message goes to the first chosen file among `items`). Not stricter than
+ * the server: only file bytes are counted against the request limit.
+ *
+ * @param {Object[]}                       items   Config items to check.
+ * @param {Object<string, number>}         sizes   Chosen file size by key, for every file item of the form.
+ * @param {Object<string, boolean>}        visible Shown flags by key.
+ * @param {?{bytes: number, text: string}} maxPost The form's post_max_size limit.
+ * @return {Map<string, string>} Message by key.
+ */
+export function fileHints( items, sizes, visible, maxPost ) {
+	const found = new Map();
+	const chosen = ( key ) => visible[ key ] !== false && sizes[ key ] > 0;
+	let first = null;
+	for ( const item of items ) {
+		if ( item.type !== 'file' || ! chosen( item.key ) ) {
+			continue;
+		}
+		first = first ?? item.key;
+		if ( item.max_size && sizes[ item.key ] > item.max_size.bytes ) {
+			found.set(
+				item.key,
+				sprintf(
+					/* translators: 1: field label, 2: largest size, such as "5 MB". */
+					__(
+						'The file for %1$s is too large. Choose a file up to %2$s.',
+						'pegwork'
+					),
+					item.label,
+					item.max_size.text
+				)
+			);
+		}
+	}
+	const total = Object.keys( sizes )
+		.filter( chosen )
+		.reduce( ( sum, key ) => sum + sizes[ key ], 0 );
+	if (
+		found.size === 0 &&
+		first !== null &&
+		maxPost &&
+		total > maxPost.bytes
+	) {
+		found.set(
+			first,
+			sprintf(
+				/* translators: %s: size limit, for example 8 MB. */
+				__(
+					'Your files are too large to send together, so nothing was sent. The limit is %s in total. Choose smaller files and send the form again.',
+					'pegwork'
+				),
+				maxPost.text
+			)
+		);
+	}
+	return found;
 }
 
 /**

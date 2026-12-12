@@ -19,6 +19,7 @@ import {
 	castValue,
 	countWords,
 	debounce,
+	fileHints,
 	firstErrorStep,
 	hints,
 	isRequired,
@@ -137,12 +138,16 @@ function enhance( form ) {
 	const read = () => {
 		const values = {};
 		const texts = {};
+		const sizes = {};
 		for ( const [ key, field ] of fields ) {
 			const raw = rawValue( field );
 			values[ key ] = castValue( field.item, raw );
 			texts[ key ] = typeof raw === 'string' ? raw : '';
+			if ( field.item.type === 'file' ) {
+				sizes[ key ] = field.control.files?.[ 0 ]?.size ?? 0;
+			}
 		}
-		return { values, texts };
+		return { values, texts, sizes };
 	};
 
 	// Conditions: the page without JavaScript states them as help text; here the items toggle instead.
@@ -348,7 +353,7 @@ function enhance( form ) {
 	 * @return {number} How many items have a problem now.
 	 */
 	const check = ( keys ) => {
-		const { values, texts } = read();
+		const { values, texts, sizes } = read();
 		const shown = visible( config.items, values );
 		const items = config.items.filter(
 			( item ) =>
@@ -356,6 +361,17 @@ function enhance( form ) {
 				( ! keys || keys.includes( item.key ) )
 		);
 		const found = hints( items, values, shown, texts );
+		// A file too large (above all, files PHP would drop with every typed value) is caught here.
+		for ( const [ key, message ] of fileHints(
+			items,
+			sizes,
+			shown,
+			config.max_post
+		) ) {
+			if ( ! found.has( key ) ) {
+				found.set( key, message );
+			}
+		}
 		let problems = 0;
 		for ( const item of items ) {
 			const field = fields.get( item.key );

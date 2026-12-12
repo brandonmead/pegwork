@@ -11,6 +11,7 @@ const { test, expect, request: requestFactory } = require( '@playwright/test' );
 const { baseURL, authFile } = require( '../utils/env' );
 const { restNonce, restUrl } = require( '../utils/records' );
 const { expectNoSeriousA11yViolations } = require( '../utils/a11y' );
+const { NOTICE, expectEditorNotice } = require( '../utils/notices' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -311,11 +312,7 @@ test( 'build a two-step form by keyboard and drag and drop, save it, place it an
 	// Invalid: two fields named Email share the key "email". The save is refused and the message
 	// shows in core's notice and under the field.
 	await save( page );
-	await expect(
-		page.locator( '.components-notice__content' ).filter( {
-			hasText: /appears more than once/,
-		} )
-	).toBeVisible();
+	await expectEditorNotice( page, /appears more than once/ );
 	await expect(
 		frame
 			.locator( '.pegwork-builder-field .pegwork-builder__error' )
@@ -459,10 +456,7 @@ test( 'a file form opens read-only with Duplicate as site form', async ( {
 	await press( row.getByRole( 'link', { name: /View .* \(read-only\)/ } ) );
 	await openEditor( page, /post\.php\?post=\d+&action=edit/ );
 	await expect(
-		page
-			.locator( '.components-notice' )
-			.filter( { hasText: 'read-only' } )
-			.first()
+		page.locator( NOTICE ).filter( { hasText: 'read-only' } ).first()
 	).toBeVisible();
 	// Truly read-only: no inserter, no Save draft, no status rows, no "Last edited".
 	await expect( inserterToggle( page ) ).toBeHidden();

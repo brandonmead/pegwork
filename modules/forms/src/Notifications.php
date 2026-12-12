@@ -102,6 +102,13 @@ final class Notifications {
 		add_filter( 'wp_mail_content_type', $plain, PHP_INT_MAX );
 		try {
 			return wp_mail( $to, $subject, $body, $headers );
+		} catch ( \Throwable $e ) {
+			// A mailer hooked into wp_mail (pre_wp_mail, a transport plugin) threw: the submission is already
+			// stored, so record a failed send instead of losing the rest (notifications meta, the event,
+			// the redirect). Reported like a PHPMailer failure, so mail log plugins see it.
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core hook.
+			do_action( 'wp_mail_failed', new \WP_Error( 'wp_mail_failed', $e->getMessage(), compact( 'to', 'subject', 'headers' ) + array( 'message' => $body ) ) );
+			return false;
 		} finally {
 			remove_filter( 'wp_mail_content_type', $plain, PHP_INT_MAX );
 		}

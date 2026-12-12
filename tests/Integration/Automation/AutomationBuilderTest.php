@@ -450,7 +450,8 @@ class AutomationBuilderTest extends AutomationTestCase {
 		remove_filter( 'map_meta_cap', $deny, 10 );
 
 		$steps = pegwork_registry()->automation( 'site_ping' )['steps'];
-		$this->assertSame( '<p>Hi alert(1){{record.title}}</p>', $steps[1]['html'] );
+		// WordPress 7.2 kses drops a script element's contents too; older versions keep the text.
+		$this->assertContains( $steps[1]['html'], array( '<p>Hi alert(1){{record.title}}</p>', '<p>Hi {{record.title}}</p>' ) );
 		$this->assertSame( '<a href="alert(1)">x</a>', $steps[0]['branches'][0]['steps'][1]['html'] );
 
 		// With unfiltered_html, the template is kept as written.

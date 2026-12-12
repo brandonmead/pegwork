@@ -438,6 +438,7 @@ final class Renderer {
 		return match ( (string) ( $state['outcome'] ?? '' ) ) {
 			'rate_limited' => self::rate_limit_notice( (string) ( $state['limit'] ?? '' ), (int) ( $state['retry_after'] ?? 0 ) ),
 			'expired'      => __( 'This page was open too long. Check your answers and send again.', 'pegwork' ),
+			'too_fast'     => __( 'Please check your entries and send the form again.', 'pegwork' ),
 			'denied'       => __( 'You do not have permission to use this form.', 'pegwork' ),
 			'failed'       => __( 'Your submission could not be saved. Try again later.', 'pegwork' ),
 			'too_large'    => sprintf(

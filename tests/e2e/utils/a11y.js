@@ -16,6 +16,10 @@ const AxeBuilder = require( '@axe-core/playwright' ).default;
  *   notice text (our text, such as "Form saved.", in core's markup).
  * - admin menu collapse button (wp-admin/menu-header.php):
  *   <button id="collapse-button" aria-label="Collapse Main menu">...Collapse Menu</button>
+ *
+ * WordPress 7.2 replaces the DefaultBlockAppender with an empty "ghost" paragraph block in the
+ * canvas iframe: <p role="document" aria-multiline="true" aria-label="Add default block">.
+ * aria-multiline is not allowed on role="document" (aria-allowed-attr, critical).
  */
 const CORE_KNOWN_FAILURES = [
 	{
@@ -37,6 +41,11 @@ const CORE_KNOWN_FAILURES = [
 		rule: 'label-content-name-mismatch',
 		inCanvas: false,
 		html: /^<button [^>]*id="collapse-button"/,
+	},
+	{
+		rule: 'aria-allowed-attr',
+		inCanvas: true,
+		html: /^<p role="document" aria-multiline="true"[^>]*aria-label="Add default block"/,
 	},
 ];
 

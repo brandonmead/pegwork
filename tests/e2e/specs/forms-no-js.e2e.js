@@ -270,7 +270,7 @@ test( 'a corrected submission sent at once is accepted, not spam', async ( {
 	expect( await mail() ).toHaveLength( 1 );
 } );
 
-test( 'honeypot and too-fast submissions are rejected quietly', async ( {
+test( 'a honeypot submission is rejected quietly; a too-fast one comes back to check', async ( {
 	page,
 } ) => {
 	await page.goto( pageUrl );
@@ -285,19 +285,40 @@ test( 'honeypot and too-fast submissions are rejected quietly', async ( {
 		'Thanks. Your message is on its way.'
 	);
 
+	// Too fast alone: the form comes back with everything typed and a message about checking it,
+	// nothing stored. Sent at once again: the same. Sent after a pause: accepted.
 	await page.goto( pageUrl );
-	await fillValid( page, `Bot two ${ Date.now() }` );
+	const typed = `Quick person ${ Date.now() }`;
+	await fillValid( page, typed );
+	const notice = page.locator(
+		'.pegwork-form__notice--problem[role="alert"]'
+	);
+	for ( let round = 0; round < 2; round++ ) {
+		await Promise.all( [
+			page.waitForLoadState( 'load' ),
+			page.getByRole( 'button', { name: 'Send message' } ).click(),
+		] );
+		await expect( notice ).toHaveText(
+			'Please check your entries and send the form again.'
+		);
+		await expect( notice ).toBeFocused();
+		await expect( page ).not.toHaveURL( /pegwork_sent/ );
+		await expect(
+			page.getByRole( 'textbox', { name: /^Message/ } )
+		).toHaveValue( typed );
+	}
+	expect( ( await entries() ).map( ( e ) => e.status ) ).toEqual( [
+		'spam',
+	] );
+	await page.waitForTimeout( HUMAN_PAUSE_MS );
 	await page.getByRole( 'button', { name: 'Send message' } ).click();
 	await page.waitForURL( /pegwork_sent=e2e_contact/ );
 	await expect( page.getByRole( 'status' ) ).toBeVisible();
 
 	const stored = await entries();
-	expect( stored.map( ( e ) => e.status ) ).toEqual( [ 'spam', 'spam' ] );
-	expect( stored.map( ( e ) => e.meta.spam ) ).toEqual( [
-		[ 'too_fast' ],
-		[ 'honeypot' ],
-	] );
-	expect( await mail() ).toHaveLength( 0 );
+	expect( stored.map( ( e ) => e.status ) ).toEqual( [ 'received', 'spam' ] );
+	expect( stored[ 1 ].meta.spam ).toEqual( [ 'honeypot' ] );
+	expect( await mail() ).toHaveLength( 1 );
 } );
 
 test( 'a disabled forms module renders and handles nothing', async ( {

@@ -186,7 +186,7 @@ final class Submission {
 	 *                                      received for this request).
 	 * @return array<string, mixed> `outcome`: `sent`, `spam`, `duplicate` (all redirect to the success state),
 	 *                              `held` (stored as spam `captcha_unverified`; redirects to the held state),
-	 *                              or `invalid`, `denied`, `expired`, `rate_limited`, `failed` (re-render, nothing
+	 *                              or `invalid`, `denied`, `expired`, `too_fast`, `rate_limited`, `failed` (re-render, nothing
 	 *                              stored), `captcha_failed` (re-render; stored as spam), `captcha_missing` (no
 	 *                              token field at all, so no JavaScript: re-render; stored as spam), `confirm_mail_failed`
 	 *                              (re-render; the confirmation email could not be sent, the entry is stored as `failed`
@@ -258,7 +258,8 @@ final class Submission {
 		}
 		/**
 		 * Filters the spam reasons for a submission. Return a non-empty list to store it as spam
-		 * (no mail, no events; the visitor sees the normal success message).
+		 * (no mail, no events; the visitor sees the normal success message). `too_fast` alone is not
+		 * stored: the form re-renders with the visitor's values.
 		 *
 		 * @param string[] $reasons Reasons found so far (`honeypot`, `too_fast`).
 		 * @param array    $form    Canonical form.
@@ -266,6 +267,13 @@ final class Submission {
 		 */
 		$reasons = apply_filters( 'pegwork_forms_spam_check', $reasons, $form, $values );
 		$reasons = is_array( $reasons ) ? array_values( array_unique( array_filter( $reasons, 'is_string' ) ) ) : array();
+		// Too fast alone is not spam: a person with autofill can send a short form in under
+		// Token::MIN_SECONDS, so the form re-renders (below) instead of hiding the entry behind a
+		// success message. With any other reason it is stored as spam with them.
+		$too_fast = array( 'too_fast' ) === $reasons;
+		if ( $too_fast ) {
+			$reasons = array();
+		}
 
 		// The submitter (user ID and client IP) is part of it, so two people sending the same values are
 		// not mistaken for one repeat. Keyed with a salt, so the stored hash does not reveal the IP.
@@ -302,6 +310,11 @@ final class Submission {
 		$errors = $format_errors + self::validate( $form, $values, $record_id );
 		if ( $errors ) {
 			return $fail( 'invalid', self::ordered( $form, $errors ) );
+		}
+		if ( $too_fast ) {
+			// Nothing stored; the re-render signs a fresh render time (`issued` is null for a too fast
+			// token), so a person's next send passes and a bot that sends at once gets this again.
+			return $fail( 'too_fast' );
 		}
 
 		if ( RateLimit::exceeded( 'email', $key, $email, $now ) ) {
@@ -376,6 +389,15 @@ final class Submission {
 		if ( 0 === $entry_id ) {
 			Uploads::delete( $values );
 			return $fail( 'failed' );
+		}
+		if ( Entries::fingerprint_seen( $fingerprint, $now - self::DUPLICATE_WINDOW, $entry_id ) ) {
+			// A parallel request with the same values (a double click without JavaScript) passed the
+			// duplicate check above too and stored first: the earlier entry wins, this one goes (files too).
+			Entries::delete( array( $entry_id ) );
+			return array(
+				'outcome'  => 'duplicate',
+				'entry_id' => 0,
+			);
 		}
 
 		$context = array(

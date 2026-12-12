@@ -1,4 +1,5 @@
 const { test, expect } = require( '../utils/fixtures' );
+const { expectEditorNotice } = require( '../utils/notices' );
 
 test.describe( 'Editor panel (Project)', () => {
 	async function openProject( page, sifg ) {
@@ -61,11 +62,11 @@ test.describe( 'Editor panel (Project)', () => {
 		}
 
 		// Core's notice lists every failure.
-		await expect(
-			page.locator( '.components-notice__content' ).filter( {
-				hasText: /Publishing failed.*Volunteer link is required/,
-			} )
-		).toBeVisible();
+		const notice = await expectEditorNotice(
+			page,
+			/Volunteer link is required/
+		);
+		await expect( notice ).toContainText( 'Publishing failed' );
 
 		// Back to the Details panel: the message shows under the field.
 		await page.getByRole( 'button', { name: 'Cancel' } ).click();

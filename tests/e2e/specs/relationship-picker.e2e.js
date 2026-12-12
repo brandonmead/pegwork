@@ -1,5 +1,6 @@
 const { test, expect } = require( '../utils/fixtures' );
 const { expectNoSeriousA11yViolations } = require( '../utils/a11y' );
+const { expectEditorNotice } = require( '../utils/notices' );
 const {
 	createRecord,
 	deleteRecord,
@@ -162,11 +163,7 @@ test.describe( 'Relationship picker (Story to Projects)', () => {
 		if ( await confirm.isVisible().catch( () => false ) ) {
 			await confirm.click();
 		}
-		await expect(
-			page.locator( '.components-notice__content' ).filter( {
-				hasText: /At least one Project is required/,
-			} )
-		).toBeVisible();
+		await expectEditorNotice( page, /At least one Project is required/ );
 
 		await page.getByRole( 'button', { name: 'Cancel' } ).click();
 		await expect(

@@ -227,6 +227,26 @@ class FormsUploadsTest extends EntriesTestCase {
 	}
 
 	/**
+	 * A send that is too fast keeps no file: the re-render asks to choose it again, next to the
+	 * form-level message.
+	 */
+	public function test_too_fast_asks_to_choose_the_file_again() {
+		$result = Submission::process( pegwork_registry()->form( 'fr_upload' ), $this->values(), $this->control( 'fr_upload', 1 ), self::NOW, 0, array( 'doc' => $this->upload( 'report.pdf', self::pdf_bytes() ) ) );
+		$this->assertSame( 'too_fast', $result['outcome'] );
+		$this->assertSame( array( 'doc' => 'report.pdf' ), $result['files'] );
+		$this->assertSame( 0, $this->count_entries() );
+		$this->assertDirectoryDoesNotExist( $this->uploads_dir . '/pegwork-forms' );
+
+		$state = new \ReflectionProperty( Submission::class, 'state' );
+		$state->setValue( null, array( 'fr_upload' => $result ) );
+		Renderer::reset();
+		$html = do_blocks( '<!-- wp:pegwork/form {"form":"fr_upload"} /-->' );
+		$this->assertStringContainsString( '<p>Please check your entries and send the form again.</p>', $html );
+		$this->assertStringContainsString( 'Choose the file again. &quot;report.pdf&quot; was not kept.', $html );
+		$this->assertStringContainsString( 'value="My report"', $html );
+	}
+
+	/**
 	 * Only files PHP received for this request are taken from $_FILES; "no file" is dropped.
 	 */
 	public function test_from_request_takes_only_real_uploads() {
