@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Pegwork 0.4.1\n"
+"Project-Id-Version: Pegwork 0.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/brandonmead/pegwork/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-26T09:48:36+00:00\n"
+"POT-Creation-Date: 2026-12-12T05:52:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pegwork\n"
@@ -388,6 +388,8 @@ msgid "Status"
 msgstr ""
 
 #: modules/automation/src/Admin/BulkRun.php:284
+#: src/Admin/Email.php:484
+#: src/Mail/Privacy.php:98
 msgid "Result"
 msgstr ""
 
@@ -496,6 +498,8 @@ msgstr ""
 #: modules/automation/src/Admin/Format.php:36
 #: modules/automation/src/Admin/Format.php:51
 #: modules/forms/src/EntryFields.php:97
+#: src/Admin/Email.php:504
+#: src/Mail/Privacy.php:99
 #: assets/build/automation-builder.js:2
 msgid "Failed"
 msgstr ""
@@ -615,6 +619,7 @@ msgstr ""
 #: modules/forms/src/EntriesAdmin.php:205
 #: modules/forms/src/EntriesAdmin.php:351
 #: modules/forms/src/EntriesTable.php:340
+#: src/Admin/Email.php:275
 #: src/Admin/Modules.php:84
 #: src/Options/Screen.php:289
 #: src/Options/Screen.php:366
@@ -1000,6 +1005,7 @@ msgid "Pegwork Automations"
 msgstr ""
 
 #: modules/automation/src/Admin/Screen.php:141
+#: src/Admin/Email.php:152
 #: src/Admin/Modules.php:50
 #: src/Admin/Overview.php:26
 #: src/Options/Screen.php:141
@@ -2157,6 +2163,7 @@ msgid "(empty)"
 msgstr ""
 
 #: modules/forms/src/EntriesAdmin.php:304
+#: src/Admin/Email.php:484
 #: assets/build/editor-panel.js:12
 msgid "Details"
 msgstr ""
@@ -2189,6 +2196,8 @@ msgstr ""
 #: modules/forms/src/EntriesAdmin.php:351
 #: modules/forms/src/EntriesTable.php:73
 #: modules/forms/src/Export.php:138
+#: src/Admin/Email.php:81
+#: src/Mail/Health.php:144
 #: assets/build/automation-builder.js:45
 #: assets/build/forms-builder.js:5
 msgid "Email"
@@ -2454,14 +2463,14 @@ msgid "The draft could not be created."
 msgstr ""
 
 #: modules/forms/src/EntryFields.php:80
-#: modules/forms/src/Notifications.php:277
+#: modules/forms/src/Notifications.php:284
 #: src/Admin/Overview.php:281
 #: assets/build/listings-editor.js:3
 msgid "Yes"
 msgstr ""
 
 #: modules/forms/src/EntryFields.php:80
-#: modules/forms/src/Notifications.php:277
+#: modules/forms/src/Notifications.php:284
 #: src/Admin/Overview.php:281
 #: assets/build/automation-builder.js:31
 #: assets/build/listings-editor.js:3
@@ -2684,46 +2693,46 @@ msgid "for \"%s\""
 msgstr ""
 
 #. translators: %s: form label.
-#: modules/forms/src/Notifications.php:127
+#: modules/forms/src/Notifications.php:134
 #, php-format
 msgid "A submission to \"%s\" was stored, but its record could not be saved as the form defines."
 msgstr ""
 
-#: modules/forms/src/Notifications.php:129
+#: modules/forms/src/Notifications.php:136
 msgid "Problems:"
 msgstr ""
 
 #. translators: %s: URL of the entry in the admin.
-#: modules/forms/src/Notifications.php:136
-#: modules/forms/src/Notifications.php:169
+#: modules/forms/src/Notifications.php:143
+#: modules/forms/src/Notifications.php:176
 #, php-format
 msgid "Entry: %s"
 msgstr ""
 
 #. translators: %s: URL to edit the draft record.
-#: modules/forms/src/Notifications.php:139
+#: modules/forms/src/Notifications.php:146
 #, php-format
 msgid "A draft was created instead: %s"
 msgstr ""
 
 #. translators: 1: site name, 2: form label.
-#: modules/forms/src/Notifications.php:144
+#: modules/forms/src/Notifications.php:151
 #, php-format
 msgid "[%1$s] Form submission needs attention: %2$s"
 msgstr ""
 
 #. translators: %s: form label.
-#: modules/forms/src/Notifications.php:164
+#: modules/forms/src/Notifications.php:171
 #, php-format
 msgid "A submission to \"%s\" was stored, but its confirmation email could not be sent, so the visitor cannot confirm it."
 msgstr ""
 
-#: modules/forms/src/Notifications.php:166
+#: modules/forms/src/Notifications.php:173
 msgid "Check that the site can send email, then contact the visitor."
 msgstr ""
 
 #. translators: 1: site name, 2: form label.
-#: modules/forms/src/Notifications.php:174
+#: modules/forms/src/Notifications.php:181
 #, php-format
 msgid "[%1$s] Confirmation email failed: %2$s"
 msgstr ""
@@ -2777,6 +2786,12 @@ msgstr ""
 msgid "Pegwork Forms"
 msgstr ""
 
+#. translators: %s: error message.
+#: modules/forms/src/RecordWriter.php:123
+#, php-format
+msgid "The record could not be saved: %s"
+msgstr ""
+
 #. translators: %s: form key.
 #: modules/forms/src/Renderer.php:49
 msgid "Choose a form for this block."
@@ -2813,7 +2828,7 @@ msgid "log in"
 msgstr ""
 
 #: modules/forms/src/Renderer.php:91
-#: modules/forms/src/Renderer.php:441
+#: modules/forms/src/Renderer.php:442
 msgid "You do not have permission to use this form."
 msgstr ""
 
@@ -2878,51 +2893,56 @@ msgstr ""
 msgid "This page was open too long. Check your answers and send again."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:442
+#: modules/forms/src/Renderer.php:441
+msgid "Please check your entries and send the form again."
+msgstr ""
+
+#: modules/forms/src/Renderer.php:443
 msgid "Your submission could not be saved. Try again later."
 msgstr ""
 
 #. translators: %s: size limit, for example 8 MB.
-#: modules/forms/src/Renderer.php:445
-#, php-format
+#: modules/forms/src/Renderer.php:446
+#: assets/build/forms-view.js:19
+#, php-format,js-format
 msgid "Your files are too large to send together, so nothing was sent. The limit is %s in total. Choose smaller files and send the form again."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:448
+#: modules/forms/src/Renderer.php:449
 msgid "Your submission was saved, but we could not send the confirmation email. The site team has been told and will follow up. You do not need to send the form again."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:449
+#: modules/forms/src/Renderer.php:450
 msgid "The spam check did not pass. Wait for the check to finish, then send the form again."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:450
+#: modules/forms/src/Renderer.php:451
 #: modules/forms/src/Turnstile.php:130
 msgid "This form needs JavaScript for its spam check. Turn on JavaScript in your browser to send it."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:451
+#: modules/forms/src/Renderer.php:452
 msgid "Your submission was received, but it could not be processed. The site team has been told and will follow up."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:464
+#: modules/forms/src/Renderer.php:465
 msgid "Too many submissions with this email address."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:465
+#: modules/forms/src/Renderer.php:466
 msgid "Too many confirmation emails to this address."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:466
+#: modules/forms/src/Renderer.php:467
 msgid "Too many submissions from your connection."
 msgstr ""
 
-#: modules/forms/src/Renderer.php:469
+#: modules/forms/src/Renderer.php:470
 msgid "Try again later."
 msgstr ""
 
 #. translators: %d: number of hours.
-#: modules/forms/src/Renderer.php:476
+#: modules/forms/src/Renderer.php:477
 #, php-format
 msgid "Try again in about %d hour."
 msgid_plural "Try again in about %d hours."
@@ -2930,7 +2950,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of minutes.
-#: modules/forms/src/Renderer.php:480
+#: modules/forms/src/Renderer.php:481
 #, php-format
 msgid "Try again in about %d minute."
 msgid_plural "Try again in about %d minutes."
@@ -2938,33 +2958,33 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:465
+#: modules/forms/src/Submission.php:487
 #, php-format
 msgid "%s is too long."
 msgstr ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:628
+#: modules/forms/src/Submission.php:650
 #: assets/build/forms-view.js:7
 #, php-format,js-format
 msgid "Enter %s as an email address, like name@example.com."
 msgstr ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:630
+#: modules/forms/src/Submission.php:652
 #: assets/build/forms-view.js:8
 #, php-format,js-format
 msgid "Enter %s as a web address, like https://example.org."
 msgstr ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:632
+#: modules/forms/src/Submission.php:654
 #, php-format
 msgid "Enter %s as a real date, like 2026-03-31."
 msgstr ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:634
+#: modules/forms/src/Submission.php:656
 #: src/Options/Values.php:207
 #: assets/build/forms-view.js:3
 #, php-format,js-format
@@ -2972,13 +2992,13 @@ msgid "%s must be a number."
 msgstr ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:636
+#: modules/forms/src/Submission.php:658
 #, php-format
 msgid "Choose one of the options for %s."
 msgstr ""
 
 #. translators: %s: field label.
-#: modules/forms/src/Submission.php:638
+#: modules/forms/src/Submission.php:660
 #: src/Api/Records.php:365
 #: src/Content/RecordValidator.php:338
 #, php-format
@@ -2987,7 +3007,7 @@ msgstr ""
 
 #. translators: %s: page title.
 #. translators: %s: error message.
-#: modules/forms/src/Submission.php:699
+#: modules/forms/src/Submission.php:721
 #: src/Options/Screen.php:258
 #: assets/build/forms-view.js:17
 #, php-format,js-format
@@ -3017,7 +3037,8 @@ msgstr ""
 #. translators: 1: field label, 2: largest size, such as "5 MB".
 #: modules/forms/src/Uploads.php:163
 #: modules/forms/src/Uploads.php:177
-#, php-format
+#: assets/build/forms-view.js:18
+#, php-format,js-format
 msgid "The file for %1$s is too large. Choose a file up to %2$s."
 msgstr ""
 
@@ -3129,6 +3150,486 @@ msgstr ""
 #: pegwork.php:80
 #, php-format
 msgid "Pegwork requires WordPress %1$s or later. This site runs WordPress %2$s, so Pegwork is not loaded."
+msgstr ""
+
+#: src/Admin/Email.php:80
+#: src/Admin/Email.php:158
+msgid "Pegwork Email"
+msgstr ""
+
+#: src/Admin/Email.php:160
+msgid "Email screens"
+msgstr ""
+
+#: src/Admin/Email.php:162
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/Email.php:163
+msgid "Delivery log"
+msgstr ""
+
+#: src/Admin/Email.php:185
+msgid "WordPress default"
+msgstr ""
+
+#: src/Admin/Email.php:186
+msgid "SMTP"
+msgstr ""
+
+#: src/Admin/Email.php:187
+#: src/Mail/ApiSend.php:76
+#: src/Mail/Health.php:98
+#: src/Mail/OAuth.php:374
+#: src/Mail/Settings.php:381
+msgid "Google"
+msgstr ""
+
+#: src/Admin/Email.php:188
+#: src/Mail/ApiSend.php:76
+#: src/Mail/Health.php:99
+#: src/Mail/OAuth.php:374
+#: src/Mail/Settings.php:381
+msgid "Microsoft"
+msgstr ""
+
+#: src/Admin/Email.php:207
+#: src/Admin/Email.php:208
+msgid "Sending method"
+msgstr ""
+
+#: src/Admin/Email.php:210
+msgid "The web server sends email, as WordPress does without Pegwork. It needs no setup, but the mail is not signed for your domain and often lands in spam."
+msgstr ""
+
+#: src/Admin/Email.php:211
+msgid "Sign in to an SMTP server with a username and password, such as a Gmail app password or your host's mail server."
+msgstr ""
+
+#: src/Admin/Email.php:212
+msgid "Send through a Google Workspace or Gmail account with Google sign-in (Gmail API). Needs a free Google Cloud OAuth client."
+msgstr ""
+
+#: src/Admin/Email.php:213
+msgid "Send through a Microsoft 365 or Outlook.com account with Microsoft sign-in (Microsoft Graph). Needs a free Microsoft Entra app registration."
+msgstr ""
+
+#: src/Admin/Email.php:222
+msgid "Sender"
+msgstr ""
+
+#: src/Admin/Email.php:224
+msgid "From address"
+msgstr ""
+
+#: src/Admin/Email.php:224
+msgid "Leave empty to keep WordPress's default (or, with Google and Microsoft, the connected account). With Google and Microsoft this must be the connected account or a send-as address that account may use."
+msgstr ""
+
+#: src/Admin/Email.php:225
+msgid "From name"
+msgstr ""
+
+#: src/Admin/Email.php:225
+msgid "Leave empty to keep the name WordPress or the sending plugin uses."
+msgstr ""
+
+#: src/Admin/Email.php:226
+msgid "Every email"
+msgstr ""
+
+#: src/Admin/Email.php:227
+msgid "Use this sender for every email"
+msgstr ""
+
+#: src/Admin/Email.php:228
+msgid "When off, only WordPress's default sender is replaced and plugins that set their own keep it. Google and Microsoft always send from the address above."
+msgstr ""
+
+#: src/Admin/Email.php:235
+msgid "Save Changes"
+msgstr ""
+
+#: src/Admin/Email.php:250
+msgid "SMTP server"
+msgstr ""
+
+#: src/Admin/Email.php:252
+msgid "Provider"
+msgstr ""
+
+#: src/Admin/Email.php:255
+msgid "Gmail or Google Workspace"
+msgstr ""
+
+#: src/Admin/Email.php:256
+msgid "Outlook.com or Microsoft 365"
+msgstr ""
+
+#: src/Admin/Email.php:257
+msgid "Other SMTP server"
+msgstr ""
+
+#: src/Admin/Email.php:263
+msgid "Uses smtp.gmail.com, port 587, STARTTLS. The password is a Google app password (Google Account > Security > App passwords; needs 2-Step Verification), not your normal password."
+msgstr ""
+
+#: src/Admin/Email.php:264
+msgid "Uses smtp.office365.com, port 587, STARTTLS. Microsoft is retiring password sign-in for SMTP, and many Microsoft 365 organizations already have it turned off: choose Microsoft sign-in above instead when you can."
+msgstr ""
+
+#: src/Admin/Email.php:265
+msgid "Enter the server details your email provider or host gives you."
+msgstr ""
+
+#: src/Admin/Email.php:269
+msgid "Host"
+msgstr ""
+
+#: src/Admin/Email.php:269
+msgid "Such as smtp.example.org."
+msgstr ""
+
+#: src/Admin/Email.php:270
+msgid "Port"
+msgstr ""
+
+#: src/Admin/Email.php:270
+msgid "Usually 587 with STARTTLS or 465 with SSL."
+msgstr ""
+
+#: src/Admin/Email.php:271
+msgid "Encryption"
+msgstr ""
+
+#: src/Admin/Email.php:273
+msgid "STARTTLS"
+msgstr ""
+
+#: src/Admin/Email.php:274
+msgid "SSL/TLS"
+msgstr ""
+
+#: src/Admin/Email.php:280
+msgid "Authentication"
+msgstr ""
+
+#: src/Admin/Email.php:280
+msgid "Sign in with a username and password"
+msgstr ""
+
+#: src/Admin/Email.php:282
+msgid "Username"
+msgstr ""
+
+#: src/Admin/Email.php:282
+msgid "Usually the full email address."
+msgstr ""
+
+#: src/Admin/Email.php:283
+msgid "Password"
+msgstr ""
+
+#: src/Admin/Email.php:296
+msgid "Google sign-in"
+msgstr ""
+
+#: src/Admin/Email.php:296
+msgid "Microsoft sign-in"
+msgstr ""
+
+#: src/Admin/Email.php:299
+msgid "Create an OAuth client (type Web application) in a Google Cloud project with the Gmail API enabled, add the redirect URI below, then paste its client ID and secret here. docs/email.md has the steps."
+msgstr ""
+
+#: src/Admin/Email.php:300
+msgid "Register an app in Microsoft Entra (App registrations) with a Web redirect URI set to the one below and a client secret, then paste its application (client) ID and secret here. docs/email.md has the steps."
+msgstr ""
+
+#: src/Admin/Email.php:303
+msgid "Set the app's publishing status to \"In production\" (or its user type to \"Internal\" on Google Workspace). An app left in \"Testing\" stops working after 7 days and needs signing in again."
+msgstr ""
+
+#: src/Admin/Email.php:306
+msgid "Redirect URI"
+msgstr ""
+
+#: src/Admin/Email.php:308
+msgid "Copy this exactly into the app's redirect URIs. It must be https unless the site runs on localhost."
+msgstr ""
+
+#: src/Admin/Email.php:309
+msgid "Client ID"
+msgstr ""
+
+#: src/Admin/Email.php:309
+msgid "Application (client) ID"
+msgstr ""
+
+#: src/Admin/Email.php:311
+msgid "Tenant"
+msgstr ""
+
+#: src/Admin/Email.php:311
+msgid "common (any account), organizations (work or school accounts), consumers (Outlook.com accounts), or your directory (tenant) ID for a single-tenant app."
+msgstr ""
+
+#: src/Admin/Email.php:313
+msgid "Client secret"
+msgstr ""
+
+#: src/Admin/Email.php:331
+msgid "Account connection"
+msgstr ""
+
+#. translators: 1: email address, 2: Google or Microsoft.
+#: src/Admin/Email.php:334
+#, php-format
+msgid "%1$s needs signing in again: %2$s no longer accepts the connection."
+msgstr ""
+
+#. translators: 1: email address, 2: Google or Microsoft.
+#: src/Admin/Email.php:334
+msgid "The account"
+msgstr ""
+
+#. translators: %s: email address.
+#: src/Admin/Email.php:337
+#, php-format
+msgid "Connected as %s."
+msgstr ""
+
+#: src/Admin/Email.php:339
+msgid "No account is connected."
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Admin/Email.php:349
+#, php-format
+msgid "Sign in with %s again"
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Admin/Email.php:349
+#, php-format
+msgid "Sign in with %s"
+msgstr ""
+
+#: src/Admin/Email.php:352
+msgid "Save the client ID and client secret to sign in."
+msgstr ""
+
+#: src/Admin/Email.php:359
+msgid "Disconnect"
+msgstr ""
+
+#: src/Admin/Email.php:363
+msgid "Disconnect deletes the connection from this site. Microsoft has no way for the site to revoke it, so also remove the app from the account's app permissions (account.microsoft.com, Privacy, or myapps.microsoft.com for work accounts)."
+msgstr ""
+
+#: src/Admin/Email.php:372
+msgid "Send a test email"
+msgstr ""
+
+#: src/Admin/Email.php:376
+msgid "Send to"
+msgstr ""
+
+#: src/Admin/Email.php:378
+msgid "Send test email"
+msgstr ""
+
+#: src/Admin/Email.php:379
+msgid "Uses the saved settings. Save changes first."
+msgstr ""
+
+#. translators: %s: constant name.
+#: src/Admin/Email.php:417
+#, php-format
+msgid "Set in wp-config.php (%s)."
+msgstr ""
+
+#: src/Admin/Email.php:422
+msgid "Saved (replace): leave empty to keep the saved value, or type a new one."
+msgstr ""
+
+#: src/Admin/Email.php:423
+msgid "The saved value can no longer be read because the site's secret keys changed. Enter it again."
+msgstr ""
+
+#. translators: %s: constant name.
+#: src/Admin/Email.php:430
+#, php-format
+msgid "Or define %s in wp-config.php."
+msgstr ""
+
+#: src/Admin/Email.php:450
+msgid "Logging is turned off (the pegwork_mail_log_days filter returns 0)."
+msgstr ""
+
+#. translators: %d: number of days.
+#: src/Admin/Email.php:453
+#, php-format
+msgid "Emails from the last %d day, newest first. The message text is not stored."
+msgid_plural "Emails from the last %d days, newest first. The message text is not stored."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of emails.
+#: src/Admin/Email.php:466
+#, php-format
+msgid "All (%s)"
+msgstr ""
+
+#. translators: %s: number of emails.
+#: src/Admin/Email.php:468
+#, php-format
+msgid "Failed (%s)"
+msgstr ""
+
+#: src/Admin/Email.php:482
+msgid "Failed emails"
+msgstr ""
+
+#: src/Admin/Email.php:482
+msgid "Emails"
+msgstr ""
+
+#: src/Admin/Email.php:484
+#: src/Mail/Privacy.php:86
+#: assets/build/automation-builder.js:9
+msgid "Time"
+msgstr ""
+
+#: src/Admin/Email.php:484
+#: src/Mail/Privacy.php:90
+msgid "Recipients"
+msgstr ""
+
+#: src/Admin/Email.php:484
+#: src/Mail/Privacy.php:94
+#: assets/build/automation-builder.js:41
+#: assets/build/automation-builder.js:45
+#: assets/build/forms-builder.js:9
+#: assets/build/forms-builder.js:10
+msgid "Subject"
+msgstr ""
+
+#: src/Admin/Email.php:484
+msgid "Method"
+msgstr ""
+
+#: src/Admin/Email.php:489
+msgid "No failed emails."
+msgstr ""
+
+#: src/Admin/Email.php:489
+msgid "No emails logged yet."
+msgstr ""
+
+#. translators: %s: source, such as forms.
+#: src/Admin/Email.php:497
+#, php-format
+msgid "(source: %s)"
+msgstr ""
+
+#: src/Admin/Email.php:504
+#: src/Mail/Privacy.php:99
+msgid "Sent"
+msgstr ""
+
+#: src/Admin/Email.php:518
+msgid "Log pages"
+msgstr ""
+
+#: src/Admin/Email.php:520
+msgid "Newer emails"
+msgstr ""
+
+#: src/Admin/Email.php:523
+msgid "Older emails"
+msgstr ""
+
+#. translators: %s: CLI command.
+#: src/Admin/Email.php:529
+#, php-format
+msgid "Also available as %s."
+msgstr ""
+
+#: src/Admin/Email.php:557
+msgid "Secrets cannot be saved because this server cannot encrypt them (libsodium is missing). Define them in wp-config.php instead."
+msgstr ""
+
+#: src/Admin/Email.php:569
+msgid "Settings saved."
+msgstr ""
+
+#: src/Admin/Email.php:581
+msgid "Enter a valid email address to send the test to."
+msgstr ""
+
+#. translators: %s: site name.
+#: src/Admin/Email.php:610
+#, php-format
+msgid "Test email from %s"
+msgstr ""
+
+#. translators: 1: sending method, 2: site address.
+#: src/Admin/Email.php:612
+#, php-format
+msgid ""
+"This test email was sent by Pegwork with the %1$s sending method on %2$s.\n"
+"\n"
+"If it arrived in your inbox (not spam), email delivery works."
+msgstr ""
+
+#. translators: 1: email address, 2: sending method.
+#: src/Admin/Email.php:620
+#, php-format
+msgid "Test email sent to %1$s with %2$s. Check that it arrived, and not in spam."
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Admin/Email.php:623
+#, php-format
+msgid "The test email failed: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Admin/Email.php:623
+msgid "wp_mail() returned false."
+msgstr ""
+
+#: src/Admin/Email.php:632
+msgid "Choose Google or Microsoft sign-in and save first."
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Admin/Email.php:651
+#, php-format
+msgid "The %s account was disconnected."
+msgstr ""
+
+#. translators: %s: number of emails.
+#: src/Admin/Email.php:674
+#, php-format
+msgid "%s email failed to send in the last 24 hours."
+msgid_plural "%s emails failed to send in the last 24 hours."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Email.php:682
+msgid "View failed emails"
+msgstr ""
+
+#: src/Admin/Email.php:687
+#: src/Mail/Health.php:148
+msgid "Open Pegwork > Email"
+msgstr ""
+
+#: src/Admin/Email.php:709
+#: src/Mail/OAuth.php:144
+msgid "Sorry, you are not allowed to manage email settings."
 msgstr ""
 
 #: src/Admin/Menu.php:100
@@ -3852,6 +4353,208 @@ msgstr ""
 msgid "New %s Name"
 msgstr ""
 
+#: src/Mail/ApiSend.php:43
+msgid "Pegwork email: no Google or Microsoft sign-in is selected."
+msgstr ""
+
+#. translators: 1: Google or Microsoft, 2: provider's error message.
+#: src/Mail/ApiSend.php:82
+#, php-format
+msgid "%1$s refused the email: %2$s"
+msgstr ""
+
+#: src/Mail/Health.php:54
+msgid "Pegwork email delivery"
+msgstr ""
+
+#: src/Mail/Health.php:71
+msgid "Pegwork cannot send email with the selected method"
+msgstr ""
+
+#. translators: %d: number of emails.
+#: src/Mail/Health.php:79
+#, php-format
+msgid "The last %d emails failed to send"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Mail/Health.php:81
+#, php-format
+msgid "The most recent error was: %s"
+msgstr ""
+
+#. translators: %s: error message.
+#: src/Mail/Health.php:81
+msgid "none recorded"
+msgstr ""
+
+#: src/Mail/Health.php:87
+msgid "Email is sent by WordPress with another plugin configuring the mailer"
+msgstr ""
+
+#: src/Mail/Health.php:87
+msgid "Pegwork is set to WordPress default sending, and another plugin configures how email is sent."
+msgstr ""
+
+#: src/Mail/Health.php:91
+msgid "Email is sent with the server's default mailer"
+msgstr ""
+
+#: src/Mail/Health.php:92
+msgid "Emails from this site (form notifications, automation emails) are sent by the web server. They are not signed for your organization's domain, so they often fail SPF, DKIM and DMARC checks and land in spam or are dropped. Send them through your Google Workspace, Gmail, Microsoft 365 or Outlook.com account, or another SMTP server, on Pegwork > Email."
+msgstr ""
+
+#: src/Mail/Health.php:97
+msgid "an SMTP server"
+msgstr ""
+
+#. translators: %s: transport, such as Google.
+#: src/Mail/Health.php:104
+#, php-format
+msgid "Pegwork sends email through %s"
+msgstr ""
+
+#: src/Mail/Health.php:105
+msgid "The selected sending method is configured. Pegwork > Email shows the delivery log."
+msgstr ""
+
+#: src/Mail/OAuth.php:99
+msgid "Save the client ID and client secret first."
+msgstr ""
+
+#: src/Mail/OAuth.php:171
+msgid "The sign-in could not be verified: it expired, was already used or was started by another user. Start it again from Pegwork > Email."
+msgstr ""
+
+#. translators: %s: provider's error message.
+#: src/Mail/OAuth.php:180
+#, php-format
+msgid "Sign-in did not complete: %s"
+msgstr ""
+
+#: src/Mail/OAuth.php:183
+msgid "Sign-in did not complete: the provider returned no authorization code."
+msgstr ""
+
+#: src/Mail/OAuth.php:203
+msgid "Sign-in did not complete: the provider returned no refresh token, so Pegwork could not stay connected. Check that the app requests offline access and try again."
+msgstr ""
+
+#: src/Mail/OAuth.php:207
+msgid "Sign-in did not complete: the provider did not return the account's email address."
+msgstr ""
+
+#: src/Mail/OAuth.php:210
+msgid "The connection could not be stored because this server cannot encrypt secrets (libsodium is missing)."
+msgstr ""
+
+#. translators: %s: email address.
+#: src/Mail/OAuth.php:220
+#, php-format
+msgid "Connected to %s. Emails will be sent through this account while its sign-in method is selected."
+msgstr ""
+
+#: src/Mail/OAuth.php:243
+msgid "No account is connected. Sign in on Pegwork > Email."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: src/Mail/OAuth.php:347
+#, php-format
+msgid "HTTP status %d"
+msgstr ""
+
+#. translators: 1: Google or Microsoft, 2: provider's error message.
+#: src/Mail/OAuth.php:376
+#, php-format
+msgid "%1$s sign-in failed: %2$s"
+msgstr ""
+
+#: src/Mail/Privacy.php:48
+#: src/Mail/Privacy.php:63
+msgid "Pegwork email delivery log"
+msgstr ""
+
+#: src/Mail/Privacy.php:82
+msgid "Emails sent"
+msgstr ""
+
+#: src/Mail/Privacy.php:136
+msgid "When this site sends you an email, it keeps a delivery record for up to 30 days: the time, your email address, the subject and whether it was sent. The message itself is not stored. If the site sends email through Google or Microsoft, the message passes through that provider."
+msgstr ""
+
+#: src/Mail/Privacy.php:137
+msgid "Pegwork email"
+msgstr ""
+
+#: src/Mail/Settings.php:181
+msgid "The From address is not a valid email address, so it was not changed."
+msgstr ""
+
+#: src/Mail/Settings.php:195
+msgid "The SMTP host is not a valid host name or IP address, so it was not changed."
+msgstr ""
+
+#: src/Mail/Settings.php:201
+msgid "The SMTP port must be a number from 1 to 65535, so it was not changed."
+msgstr ""
+
+#: src/Mail/Settings.php:223
+msgid "The Microsoft tenant must be common, organizations, consumers, a tenant ID or a domain name, so it was not changed."
+msgstr ""
+
+#: src/Mail/Settings.php:372
+msgid "SMTP is selected but no SMTP host is set."
+msgstr ""
+
+#: src/Mail/Settings.php:375
+msgid "SMTP sign-in is on but no username is set."
+msgstr ""
+
+#: src/Mail/Settings.php:377
+msgid "SMTP password"
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Mail/Settings.php:384
+#, php-format
+msgid "%s sign-in is selected but no client ID is set."
+msgstr ""
+
+#: src/Mail/Settings.php:386
+msgid "client secret"
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Mail/Settings.php:392
+#, php-format
+msgid "The %s account connection needs signing in again: the provider no longer accepts it."
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Mail/Settings.php:397
+#, php-format
+msgid "The %s account connection can no longer be read because the site's secret keys changed. Sign in again."
+msgstr ""
+
+#. translators: %s: Google or Microsoft.
+#: src/Mail/Settings.php:401
+#, php-format
+msgid "%s sign-in is selected but no account is connected yet."
+msgstr ""
+
+#. translators: %s: secret name, such as SMTP password.
+#: src/Mail/Settings.php:418
+#, php-format
+msgid "The %s is not set."
+msgstr ""
+
+#. translators: %s: secret name, such as SMTP password.
+#: src/Mail/Settings.php:422
+#, php-format
+msgid "The saved %s can no longer be read because the site's secret keys (the wp-config salts or PEGWORK_SECRETS_KEY) changed. Enter it again."
+msgstr ""
+
 #. translators: %s: module slug.
 #: src/Modules/Loader.php:197
 #, php-format
@@ -4013,7 +4716,7 @@ msgstr ""
 msgid "Nothing was saved for this field."
 msgstr ""
 
-#: src/Plugin.php:128
+#: src/Plugin.php:136
 msgid "Pegwork Platform for WordPress"
 msgstr ""
 
@@ -4568,7 +5271,7 @@ msgstr ""
 #. translators: %s: content type key.
 #: src/Registry/Rules/AutomationRules.php:2136
 #: src/Registry/Rules/OptionsPageRules.php:225
-#: src/Registry/Validator.php:304
+#: src/Registry/Validator.php:305
 #, php-format
 msgid "Content type \"%s\" is not defined."
 msgstr ""
@@ -4933,7 +5636,7 @@ msgstr ""
 
 #. translators: %s: field key.
 #: src/Registry/Rules/ListingRules.php:134
-#: src/Registry/Validator.php:427
+#: src/Registry/Validator.php:428
 #, php-format
 msgid "Field \"%s\" is not defined on this content type."
 msgstr ""
@@ -4974,7 +5677,7 @@ msgstr ""
 
 #. translators: %d: maximum key length.
 #: src/Registry/Rules/OptionsPageRules.php:204
-#: src/Registry/Validator.php:948
+#: src/Registry/Validator.php:949
 #, php-format
 msgid "Key is longer than %d characters."
 msgstr ""
@@ -5018,203 +5721,203 @@ msgid "Required: %s."
 msgstr ""
 
 #. translators: %s: taxonomy key.
-#: src/Registry/Validator.php:291
+#: src/Registry/Validator.php:292
 #, php-format
 msgid "Taxonomy \"%s\" is not defined."
 msgstr ""
 
 #. translators: 1: meta key, 2: field key, 3: content type key.
-#: src/Registry/Validator.php:318
+#: src/Registry/Validator.php:319
 #, php-format
 msgid "Meta key \"%1$s\" is already used by field \"%2$s\" on content type \"%3$s\"."
 msgstr ""
 
 #. translators: %s: field key.
-#: src/Registry/Validator.php:435
+#: src/Registry/Validator.php:436
 #, php-format
 msgid "Field \"%s\" is private, so a public field cannot depend on it: whether the field shows would reveal the private value."
 msgstr ""
 
 #. translators: %s: field key.
-#: src/Registry/Validator.php:475
+#: src/Registry/Validator.php:476
 #, php-format
 msgid "Field key \"%s\" is reserved: record events and automation paths use it for the post's own id, status and type."
 msgstr ""
 
 #. translators: %s: property name.
-#: src/Registry/Validator.php:509
+#: src/Registry/Validator.php:510
 #, php-format
 msgid "\"%s\" is not allowed in options page fields (settings screens have no conditions or storage mapping)."
 msgstr ""
 
-#: src/Registry/Validator.php:519
+#: src/Registry/Validator.php:520
 msgid "\"max_size_mb\" must be greater than 0."
 msgstr ""
 
-#: src/Registry/Validator.php:532
+#: src/Registry/Validator.php:533
 msgid "Post fields need \"post_type\"."
 msgstr ""
 
-#: src/Registry/Validator.php:535
+#: src/Registry/Validator.php:536
 msgid "\"post_type\" is only allowed on post fields."
 msgstr ""
 
-#: src/Registry/Validator.php:538
+#: src/Registry/Validator.php:539
 msgid "File fields need \"accept\" (the allowed file extensions)."
 msgstr ""
 
 #. translators: %s: property name.
-#: src/Registry/Validator.php:543
+#: src/Registry/Validator.php:544
 #, php-format
 msgid "\"%s\" is only allowed on file fields."
 msgstr ""
 
-#: src/Registry/Validator.php:552
+#: src/Registry/Validator.php:553
 msgid "\"meta_key\" applies only to meta storage."
 msgstr ""
 
-#: src/Registry/Validator.php:555
+#: src/Registry/Validator.php:556
 msgid "Private fields need a protected meta key (starting with \"_\")."
 msgstr ""
 
-#: src/Registry/Validator.php:558
+#: src/Registry/Validator.php:559
 msgid "Private fields cannot be stored in post_title or post_content: those columns are public (REST, feeds, search, the theme). Use meta storage."
 msgstr ""
 
-#: src/Registry/Validator.php:562
+#: src/Registry/Validator.php:563
 msgid "Select fields need \"options\"."
 msgstr ""
 
-#: src/Registry/Validator.php:565
+#: src/Registry/Validator.php:566
 msgid "\"options\" is only allowed on select fields."
 msgstr ""
 
 #. translators: %s: field type.
-#: src/Registry/Validator.php:574
+#: src/Registry/Validator.php:575
 #, php-format
 msgid "Default does not match field type \"%s\"."
 msgstr ""
 
 #. translators: 1: validation rule, 2: field type.
-#: src/Registry/Validator.php:592
+#: src/Registry/Validator.php:593
 #, php-format
 msgid "Rule \"%1$s\" does not apply to %2$s fields."
 msgstr ""
 
-#: src/Registry/Validator.php:608
+#: src/Registry/Validator.php:609
 msgid "Field type \"post\" is only allowed on options pages. Link records with a relationship instead."
 msgstr ""
 
-#: src/Registry/Validator.php:671
+#: src/Registry/Validator.php:672
 msgid "A relationship must link two different content types."
 msgstr ""
 
-#: src/Registry/Validator.php:684
+#: src/Registry/Validator.php:685
 msgid "Table storage is not supported yet; use \"meta\"."
 msgstr ""
 
-#: src/Registry/Validator.php:801
+#: src/Registry/Validator.php:802
 msgid "Term slugs use lowercase letters, digits and single hyphens."
 msgstr ""
 
 #. translators: %s: property name.
-#: src/Registry/Validator.php:828
+#: src/Registry/Validator.php:829
 #, php-format
 msgid "Missing required property \"%s\"."
 msgstr ""
 
 #. translators: %s: property name.
-#: src/Registry/Validator.php:836
+#: src/Registry/Validator.php:837
 #, php-format
 msgid "Unknown property \"%s\"."
 msgstr ""
 
-#: src/Registry/Validator.php:858
+#: src/Registry/Validator.php:859
 msgid "an object"
 msgstr ""
 
-#: src/Registry/Validator.php:859
+#: src/Registry/Validator.php:860
 msgid "a list"
 msgstr ""
 
-#: src/Registry/Validator.php:860
+#: src/Registry/Validator.php:861
 msgid "a non-empty string"
 msgstr ""
 
-#: src/Registry/Validator.php:861
+#: src/Registry/Validator.php:862
 msgid "true or false"
 msgstr ""
 
-#: src/Registry/Validator.php:862
+#: src/Registry/Validator.php:863
 msgid "a non-negative integer"
 msgstr ""
 
-#: src/Registry/Validator.php:863
+#: src/Registry/Validator.php:864
 msgid "a number"
 msgstr ""
 
-#: src/Registry/Validator.php:864
+#: src/Registry/Validator.php:865
 msgid "a string, number or boolean"
 msgstr ""
 
 #. translators: %s: expected type, such as "a non-empty string".
-#: src/Registry/Validator.php:869
+#: src/Registry/Validator.php:870
 #, php-format
 msgid "Expected %s."
 msgstr ""
 
 #. translators: %s: comma-separated allowed values.
-#: src/Registry/Validator.php:885
+#: src/Registry/Validator.php:886
 #, php-format
 msgid "Expected one of: %s."
 msgstr ""
 
 #. translators: 1: format found, 2: supported format.
-#: src/Registry/Validator.php:900
+#: src/Registry/Validator.php:901
 #, php-format
 msgid "Format %1$d is not supported; expected %2$d."
 msgstr ""
 
-#: src/Registry/Validator.php:912
+#: src/Registry/Validator.php:913
 msgid "Meta keys use letters, digits and underscores, optionally after one leading underscore."
 msgstr ""
 
-#: src/Registry/Validator.php:928
+#: src/Registry/Validator.php:929
 msgid "Keys use lowercase letters, digits and underscores, and start with a letter."
 msgstr ""
 
 #. translators: %s: key.
-#: src/Registry/Validator.php:952
+#: src/Registry/Validator.php:953
 #, php-format
 msgid "\"%s\" is reserved by WordPress."
 msgstr ""
 
 #. translators: %s: key.
-#: src/Registry/Validator.php:955
+#: src/Registry/Validator.php:956
 #, php-format
 msgid "\"%s\" is reserved: keys starting pegwork_ belong to Pegwork itself (such as pegwork_form and pegwork_automation)."
 msgstr ""
 
-#: src/Registry/Validator.php:967
+#: src/Registry/Validator.php:968
 msgid "Version must be semver, such as 1.2.0."
 msgstr ""
 
-#: src/Registry/Validator.php:983
+#: src/Registry/Validator.php:984
 msgid "Pattern is not a valid regular expression."
 msgstr ""
 
 #. translators: %s: duplicated value.
-#: src/Registry/Validator.php:1035
+#: src/Registry/Validator.php:1036
 #, php-format
 msgid "Duplicate \"%s\"."
 msgstr ""
 
-#: src/Registry/Validator.php:1049
+#: src/Registry/Validator.php:1050
 msgid "PHP objects and callables are not allowed in a schema."
 msgstr ""
 
 #. translators: %s: property name.
-#: src/Registry/Validator.php:1059
+#: src/Registry/Validator.php:1060
 #, php-format
 msgid "\"%s\" looks like a PHP callable; callables are not allowed in a schema."
 msgstr ""
@@ -5528,10 +6231,6 @@ msgstr ""
 
 #: assets/build/automation-builder.js:8
 msgid "Totals"
-msgstr ""
-
-#: assets/build/automation-builder.js:9
-msgid "Time"
 msgstr ""
 
 #: assets/build/automation-builder.js:9
@@ -6527,13 +7226,6 @@ msgstr ""
 
 #: assets/build/automation-builder.js:41
 msgid "Reply-To (optional)"
-msgstr ""
-
-#: assets/build/automation-builder.js:41
-#: assets/build/automation-builder.js:45
-#: assets/build/forms-builder.js:9
-#: assets/build/forms-builder.js:10
-msgid "Subject"
 msgstr ""
 
 #: assets/build/automation-builder.js:41
@@ -7936,19 +8628,19 @@ msgstr ""
 msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: assets/build/forms-view.js:17
+#: assets/build/forms-view.js:19
 msgid "Back"
 msgstr ""
 
-#: assets/build/forms-view.js:17
+#: assets/build/forms-view.js:19
 msgid "Next"
 msgstr ""
 
-#: assets/build/forms-view.js:17
+#: assets/build/forms-view.js:19
 msgid "The spam check is still running. Wait a moment, then send the form again."
 msgstr ""
 
-#: assets/build/forms-view.js:17
+#: assets/build/forms-view.js:19
 msgid "Sending"
 msgstr ""
 
