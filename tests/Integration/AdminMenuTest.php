@@ -9,6 +9,7 @@
 
 namespace Pegwork\Tests\Integration;
 
+use Pegwork\Admin\Email;
 use Pegwork\Admin\Menu;
 use WP_UnitTestCase;
 
@@ -81,7 +82,7 @@ class AdminMenuTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * An administrator sees the top-level menu with Overview first and Modules last.
+	 * An administrator sees the top-level menu with Overview first, Email next to last and Modules last.
 	 */
 	public function test_admin_sees_overview_first_and_modules_last() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -93,8 +94,8 @@ class AdminMenuTest extends WP_UnitTestCase {
 		$this->assertCount( 1, $top );
 		$this->assertSame( 'manage_options', $top[0][1] );
 		$this->assertSame( 'dashicons-admin-generic', $top[0][6] );
-		$this->assertSame( array( ADMIN_MENU, 'pegwork-options-test', Menu::MODULES_SLUG ), $this->submenu_slugs() );
-		$this->assertSame( array( 'Overview', 'Site settings', 'Modules' ), array_values( array_column( $GLOBALS['submenu'][ ADMIN_MENU ], 0 ) ) );
+		$this->assertSame( array( ADMIN_MENU, 'pegwork-options-test', Email::SLUG, Menu::MODULES_SLUG ), $this->submenu_slugs() );
+		$this->assertSame( array( 'Overview', 'Site settings', 'Email', 'Modules' ), array_values( array_column( $GLOBALS['submenu'][ ADMIN_MENU ], 0 ) ) );
 	}
 
 	/**
