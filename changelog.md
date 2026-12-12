@@ -3,6 +3,7 @@
 Purpose: dated, newest-first log of changes actually made.
 
 ## 2026-12-12
+- Dev dependency security fixes (branch `deps-audit-2026-12`, `npm audit fix` without `--force`, package-lock.json only): cross-spawn 7.1.2, isomorphic-git 1.44.19, fast-xml-parser 5.12.1, terser 5.51.4, plus minimatch and glob; clears the critical and all Dependabot-listed highs. npm audit 33 to 18 (0 critical); the rest (ws through `@php-wasm` in `@wordpress/env`, css-what 6) need major upgrades and stay. All dev tooling, nothing ships in the plugin zip. lint:js, test:unit 657, build and check:size pass.
 - Google setup checklist (branch `google-setup-links`, Brandon asked to simplify Google setup): Pegwork > Email shows a collapsible 5-step checklist with direct Google Cloud console links while Google is chosen (open until connected) and a Copy button with a live-region confirmation for the Redirect URI (Google and Microsoft). `docs/email.md` uses the same links; the scope step is now a fallback.
 - Gmail sign-in test site created: `~/wp-envs/gmailtest` at `http://localhost:8210`, Pegwork 0.5.0, no E2E hooks (Google refuses `.local` redirect URIs and no Pegwork domain is owned).
 - siforgood.local updated to Pegwork 0.5.0 (`~/worktrees/pegwork/site` fast-forwarded to d6cc361, built): Pegwork > Email available; `wp pegwork mail test` sent and logged. Release zip built with `bin/build-zip.sh` (235 files).
