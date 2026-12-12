@@ -376,6 +376,15 @@ Purpose: durable reference facts for the Pegwork plugin (envs, packaging, decisi
 - Gotcha: core renders `useInnerBlocksProps`' `renderAppender` as a component (`<CustomAppender />`), so an inline arrow is a new component type each render and remounts the appender; a quick inserter open inside it closes. Keep it stable (`useCallback`), as `BranchEdit` does. Shown only on a slow machine (CI): focusing the appender of an unselected branch re-renders the branch after Enter has opened the inserter. Reproduce with `Emulation.setCPUThrottlingRate` 6 (regression test in `automation-builder.e2e.js`).
 - Gotcha: CI's wp-env runs `SCRIPT_DEBUG`, so the editor uses development React and StrictMode runs mount effects twice; a mount effect must read current state from the store, not props captured at mount (`assignId()` for `useStepId`). New `bin/e2e-local-site.sh` sites set `SCRIPT_DEBUG` too.
 
+## Email delivery (API 0.5.0, 2026-12-12, branch `email-delivery`)
+- Pegwork > Email (slug `pegwork-email`, `admin_menu` 100, position 80). User docs `docs/email.md`; design `docs/email-delivery-design.md`.
+- Everything goes through `wp_mail()`. SMTP: `phpmailer_init`. Google (Gmail API, raw MIME) and Microsoft (Graph sendMail; MIME, JSON when there is a Bcc): `pre_wp_mail` swaps the global `$phpmailer` for `Pegwork\Mail\Mailer` (`Mailer = 'pegworkapi'`, send in `src/Mail/ApiSend.php`). A plugin that replaces `wp_mail()` bypasses all of this.
+- OAuth 2.0 with PKCE on the site's own Google Cloud client or Entra app (`src/Mail/OAuth.php`). Redirect URI `wp-admin/admin-post.php`, no query string; the site must be https. Tokens in flight sealed in a transient.
+- Options `pegwork_mail` (autoloaded) and `pegwork_mail_secrets` (sealed, not autoloaded). Table `{prefix}pegwork_mail_log`, kept 30 days (`pegwork_mail_log_days`), cron `pegwork_mail_log_prune`.
+- `Pegwork\Api\Secrets` (libsodium). Key `PEGWORK_SECRETS_KEY`, else derived from `wp_salt('secure_auth')` (changing salts loses saved secrets). Constants override saved secrets: `PEGWORK_MAIL_SMTP_PASSWORD`, `PEGWORK_MAIL_GOOGLE_CLIENT_SECRET`, `PEGWORK_MAIL_MICROSOFT_CLIENT_SECRET`.
+- Also: admin notice on failures, Site Health test, `wp pegwork mail test|status|log`, privacy exporter and eraser.
+- Not live-tested against Google or Microsoft yet (needs an https site and the org's own Google Cloud and Entra apps).
+
 ## Forms stability (0.5.0, 2026-12-12)
 - A duplicate is checked again right after the entry insert; the earlier entry with the same fingerprint wins, the later is deleted with its files.
 - `Notifications::mail()` turns a throwing mailer into a failed send (`wp_mail_failed`); `RecordWriter::write()` turns a throwing save hook into an error, so the entry becomes `failed` and the admin is alerted.
