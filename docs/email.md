@@ -32,14 +32,14 @@ Pegwork sends with the Gmail API (`users.messages.send`, scope `gmail.send`: it 
 
 The screen shows these steps as a checklist with the same links when **Google** is chosen.
 
-1. Open Pegwork > Email, choose **Google**, and copy the **Redirect URI** shown with its Copy button (`https://your-site/wp-admin/admin-post.php`). The site must use https.
+1. Open Pegwork > Email, choose **Google**, and copy the **Redirect URI** shown with its Copy button (`https://your-site/wp-admin/admin-post.php`). The site must use https, or `http://localhost` for a test site.
 2. [Create a project](https://console.cloud.google.com/projectcreate), such as "Website email", and make sure it is the selected project afterwards.
 3. Open the [Gmail API page](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and press **Enable**.
 4. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and press **Get started**. Audience: **Internal** if the sending account is in Google Workspace (no review, no expiry), otherwise **External**.
 5. **External only**: on the [Audience page](https://console.cloud.google.com/auth/audience), set the publishing status to **In production**. See the trap below.
 6. [Create the client](https://console.cloud.google.com/auth/clients/create): type **Web application**, and paste the Redirect URI under Authorized redirect URIs.
 7. Copy the **Client ID** and **Client secret** (Google may show the secret only once) into Pegwork > Email, and press **Save Changes**.
-8. Press **Sign in with Google**, choose the sending account and allow access. An unverified External app first shows "Google hasn't verified this app": choose Advanced > Go to (your app). That is expected for your own organization's accounts.
+8. Press **Sign in with Google**, choose the sending account and allow access. An unverified External app first shows "Google hasn't verified this app": choose Advanced > Go to (your app). That is expected for your own organization's accounts. If Google refuses the permission, add `https://www.googleapis.com/auth/gmail.send` on the [Data access page](https://console.cloud.google.com/auth/scopes) and sign in again.
 9. The screen shows "Connected as ...". Send a test email.
 
 **The Testing trap.** An External app left in **Testing** issues refresh tokens that expire after 7 days: sending stops a week later and the screen and Site Health say the connection needs signing in again. Publish the app (step 5) or use Internal (step 4). Publishing an unverified app is fine for your own accounts; Google limits unverified apps to 100 users, far more than one website needs.

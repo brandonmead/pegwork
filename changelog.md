@@ -3,6 +3,7 @@
 Purpose: dated, newest-first log of changes actually made.
 
 ## 2026-12-12
+- Google setup checklist (branch `google-setup-links`, Brandon asked to simplify Google setup): Pegwork > Email shows a collapsible 5-step checklist with direct Google Cloud console links while Google is chosen (open until connected) and a Copy button with a live-region confirmation for the Redirect URI (Google and Microsoft). `docs/email.md` uses the same links; the scope step is now a fallback.
 - Gmail sign-in test site created: `~/wp-envs/gmailtest` at `http://localhost:8210`, Pegwork 0.5.0, no E2E hooks (Google refuses `.local` redirect URIs and no Pegwork domain is owned).
 - siforgood.local updated to Pegwork 0.5.0 (`~/worktrees/pegwork/site` fast-forwarded to d6cc361, built): Pegwork > Email available; `wp pegwork mail test` sent and logged. Release zip built with `bin/build-zip.sh` (235 files).
 - Release 0.5.0 (PR #97, merged; CI's first run failed on a 403 from packages.microsoft.com during setup, rerun green): plugin version 0.5.0 (header, `PEGWORK_VERSION`, readme Stable tag and changelog, README, package.json and package-lock.json, `PluginLoadsTest`); readme Tested up to 7.2, describes Pegwork > Email and lists SMTP, Google and Microsoft under External services and the email log under Uninstall; `languages/pegwork.pot` regenerated (1,795 strings). Email test fix: dropped `ReflectionProperty::setAccessible()`, deprecated in PHP 8.5.
