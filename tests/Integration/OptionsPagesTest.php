@@ -146,7 +146,8 @@ class OptionsPagesTest extends WP_UnitTestCase {
 		$stored = get_option( 'sifg_settings' );
 		$this->assertSame( $this->project, $stored['featured_project'] );
 		$this->assertSame( 'mod@example.org', $stored['moderator_email'] );
-		$this->assertSame( '<p>Clear <strong>impact</strong>.</p>alert(1)', $stored['review_criteria'] );
+		// WordPress 7.2 kses drops a script element's contents too; older versions keep the text.
+		$this->assertContains( $stored['review_criteria'], array( '<p>Clear <strong>impact</strong>.</p>alert(1)', '<p>Clear <strong>impact</strong>.</p>' ) );
 		$this->assertSame( 'hello@example.org', $stored['contact_email'] );
 
 		$this->assertSame( $this->project, pegwork_get_option( 'sifg_settings', 'featured_project' ) );

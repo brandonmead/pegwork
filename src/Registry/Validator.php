@@ -184,6 +184,7 @@ final class Validator {
 		'posts_per_archive_page',
 		'posts_per_page',
 		'preview',
+		'random',
 		'rest_route',
 		'revision',
 		'robots',

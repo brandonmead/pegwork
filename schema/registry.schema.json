@@ -47,7 +47,7 @@
 				"nopaging", "oembed_cache", "offset", "order", "orderby", "p", "page", "page_id", "paged", "pagename",
 				"pb", "perm", "post", "post__in", "post__not_in", "post_format", "post_mime_type", "post_parent",
 				"post_parent__in", "post_parent__not_in", "post_status", "post_tag", "post_type", "posts",
-				"posts_per_archive_page", "posts_per_page", "preview", "rest_route", "revision", "robots", "s", "search",
+				"posts_per_archive_page", "posts_per_page", "preview", "random", "rest_route", "revision", "robots", "s", "search",
 				"second", "sentence", "showposts", "sitemap", "static", "status", "subpost", "subpost_id", "tag",
 				"tag__and", "tag__in", "tag__not_in", "tag_id", "tag_slug__and", "tag_slug__in", "taxonomy", "tb",
 				"term", "terms", "theme", "title", "type", "types", "user_request", "w", "withcomments",

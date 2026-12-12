@@ -125,7 +125,11 @@ class FormatterTest extends WP_UnitTestCase {
 	 * Rich text goes through wp_kses_post().
 	 */
 	public function test_rich_text_is_kses_filtered() {
-		$this->assertSame( '<p>Hi <strong>there</strong>alert(1)</p>', Formatter::format( $this->field( 'rich_text' ), '<p>Hi <strong>there</strong><script>alert(1)</script></p>', array(), 'content' ) );
+		// WordPress 7.2 kses drops a script element's contents too; older versions keep the text.
+		$this->assertContains(
+			Formatter::format( $this->field( 'rich_text' ), '<p>Hi <strong>there</strong><script>alert(1)</script></p>', array(), 'content' ),
+			array( '<p>Hi <strong>there</strong>alert(1)</p>', '<p>Hi <strong>there</strong></p>' )
+		);
 	}
 
 	/**
