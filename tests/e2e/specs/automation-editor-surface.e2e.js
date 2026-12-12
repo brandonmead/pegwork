@@ -14,6 +14,7 @@ const { test, expect, request: requestFactory } = require( '@playwright/test' );
 const { baseURL, authFile } = require( '../utils/env' );
 const { restNonce, restUrl } = require( '../utils/records' );
 const { expectNoSeriousA11yViolations } = require( '../utils/a11y' );
+const { editorNotices } = require( '../utils/notices' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -272,8 +273,7 @@ test( 'a file automation is read-only; its duplicate saves as a disabled site au
 	await openEditor( page, /post\.php\?post=\d+&action=edit/ );
 
 	// The editor notice (the Automation panel, when the sidebar is open, holds a second one).
-	const notice = page
-		.locator( '.components-notice' )
+	const notice = editorNotices( page )
 		.filter( { hasText: 'comes from the file package "e2e_automation"' } )
 		.first();
 	await expect( notice ).toBeVisible();

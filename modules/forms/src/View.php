@@ -91,6 +91,11 @@ final class View {
 		if ( $steps ) {
 			$config['steps'] = $steps;
 		}
+		$max_post = Submission::max_post_bytes();
+		if ( $max_post > 0 && Definition::has_files( $form ) ) {
+			// Over this PHP drops the whole POST, typed values included, so the script stops such a send.
+			$config['max_post'] = self::size( $max_post );
+		}
 		return $config;
 	}
 
@@ -136,6 +141,23 @@ final class View {
 		if ( $rules ) {
 			$entry['validate'] = $rules;
 		}
+		$max = 'file' === $item['type'] ? Uploads::max_bytes( $item ) : 0;
+		if ( $max > 0 ) {
+			$entry['max_size'] = self::size( $max );
+		}
 		return $entry;
+	}
+
+	/**
+	 * A size limit for the script: bytes, and the text the server's messages use.
+	 *
+	 * @param int $bytes Bytes.
+	 * @return array{bytes: int, text: string}
+	 */
+	private static function size( int $bytes ): array {
+		return array(
+			'bytes' => $bytes,
+			'text'  => (string) size_format( $bytes ),
+		);
 	}
 }

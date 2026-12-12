@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
 	castValue,
 	debounce,
+	fileHints,
 	firstErrorStep,
 	hint,
 	hints,
@@ -122,6 +123,7 @@ describe( 'parseConfig', () => {
 			required_when: null,
 			help: null,
 			validate: {},
+			max_size: null,
 		} );
 		expect( item( 'volunteer_link' ).show_when ).toEqual( {
 			field: 'needs_volunteers',
@@ -377,5 +379,99 @@ describe( 'word counter', () => {
 		expect( fn ).toHaveBeenCalledTimes( 1 );
 		expect( fn ).toHaveBeenCalledWith( 2 );
 		vi.useRealTimers();
+	} );
+} );
+
+describe( 'file sizes', () => {
+	const files = parseConfig(
+		JSON.stringify( {
+			items: [
+				{
+					key: 'doc',
+					type: 'file',
+					label: 'Document',
+					control: 'p-doc',
+					max_size: { bytes: 1048576, text: '1 MB' },
+				},
+				{
+					key: 'photo',
+					type: 'file',
+					label: 'Photo',
+					control: 'p-photo',
+					max_size: { bytes: 2097152, text: '2 MB' },
+				},
+				{ key: 'note', type: 'text', label: 'Note', control: 'p-note' },
+			],
+			max_post: { bytes: 3000000, text: '2.9 MB' },
+		} )
+	);
+	const [ doc, photo, note ] = files.items;
+
+	it( 'reads the limits', () => {
+		expect( doc.max_size ).toEqual( { bytes: 1048576, text: '1 MB' } );
+		expect( note.max_size ).toBeNull();
+		expect( files.max_post ).toEqual( { bytes: 3000000, text: '2.9 MB' } );
+		expect( parseConfig( raw ).max_post ).toBeNull();
+		expect(
+			parseConfig(
+				JSON.stringify( {
+					items: [],
+					max_post: { bytes: 'x', text: 1 },
+				} )
+			).max_post
+		).toBeNull();
+	} );
+
+	it( 'flags a file over its own limit with the server message', () => {
+		expect( [
+			...fileHints(
+				files.items,
+				{ doc: 1048577, photo: 10 },
+				{},
+				files.max_post
+			),
+		] ).toEqual( [
+			[
+				'doc',
+				'The file for Document is too large. Choose a file up to 1 MB.',
+			],
+		] );
+		expect(
+			fileHints( files.items, { doc: 1048576 }, {}, files.max_post ).size
+		).toBe( 0 );
+	} );
+
+	it( 'flags files too large to send together on the first chosen file', () => {
+		const sizes = { doc: 1000000, photo: 2000001 };
+		expect( [
+			...fileHints( files.items, sizes, {}, files.max_post ),
+		] ).toEqual( [
+			[
+				'doc',
+				'Your files are too large to send together, so nothing was sent. The limit is 2.9 MB in total. Choose smaller files and send the form again.',
+			],
+		] );
+		// Checking one step: the message goes to a chosen file on it.
+		expect( [
+			...fileHints( [ photo ], sizes, {}, files.max_post ).keys(),
+		] ).toEqual( [ 'photo' ] );
+		expect( fileHints( [ note ], sizes, {}, files.max_post ).size ).toBe(
+			0
+		);
+		expect( fileHints( files.items, sizes, {}, null ).size ).toBe( 0 );
+	} );
+
+	it( 'skips hidden items and items without a file', () => {
+		expect(
+			fileHints(
+				files.items,
+				{ doc: 5000000, photo: 2000001 },
+				{ doc: false },
+				files.max_post
+			).size
+		).toBe( 0 );
+		expect( fileHints( files.items, {}, {}, files.max_post ).size ).toBe(
+			0
+		);
 	} );
 } );

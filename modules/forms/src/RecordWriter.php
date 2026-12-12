@@ -90,7 +90,8 @@ final class RecordWriter {
 	 * @param array<string, mixed> $values    Collected values by item key.
 	 * @param int                  $user_id   Submitter (0 for anonymous); the write runs as this user.
 	 * @param int                  $record_id Record to update, 0 to create.
-	 * @return int|WP_Error Record ID.
+	 * @return int|WP_Error Record ID. An exception from the write (another plugin's save hook) is a WP_Error
+	 *                      too, so the entry is marked failed and the admin told instead of being left half done.
 	 */
 	public static function write( array $form, array $values, int $user_id, int $record_id = 0 ): int|WP_Error {
 		$record = self::values( $form, $values, true );
@@ -98,14 +99,28 @@ final class RecordWriter {
 		return self::as_user(
 			$user_id,
 			function () use ( $form, $record, $record_id ) {
-				if ( $record_id > 0 ) {
-					$updated = Records::update( $record_id, $record );
-					return is_wp_error( $updated ) ? $updated : $record_id;
+				try {
+					if ( $record_id > 0 ) {
+						$updated = Records::update( $record_id, $record );
+						return is_wp_error( $updated ) ? $updated : $record_id;
+					}
+					$status = (string) ( $form['target']['status'] ?? 'pending' );
+					return Records::create( (string) Definition::target_type( $form ), $record, $status );
+				} catch ( \Throwable $e ) {
+					return self::thrown( $e );
 				}
-				$status = (string) ( $form['target']['status'] ?? 'pending' );
-				return Records::create( (string) Definition::target_type( $form ), $record, $status );
 			}
 		);
+	}
+
+	/**
+	 * A WP_Error for an exception thrown while a record was written.
+	 *
+	 * @param \Throwable $e Exception.
+	 */
+	private static function thrown( \Throwable $e ): WP_Error {
+		/* translators: %s: error message. */
+		return new WP_Error( 'pegwork_forms_write_failed', sprintf( __( 'The record could not be saved: %s', 'pegwork' ), $e->getMessage() ) );
 	}
 
 	/**
@@ -124,10 +139,15 @@ final class RecordWriter {
 		return self::as_user(
 			$user_id,
 			function () use ( $type, $record ) {
-				$id = Records::create( $type, $record, 'draft' );
-				if ( is_wp_error( $id ) ) {
-					$rejected = $id->get_error_data()['fields'] ?? array();
-					$id       = is_array( $rejected ) && array() !== $rejected ? Records::create( $type, array_diff_key( $record, $rejected ), 'draft' ) : $id;
+				try {
+					$id = Records::create( $type, $record, 'draft' );
+					if ( is_wp_error( $id ) ) {
+						$rejected = $id->get_error_data()['fields'] ?? array();
+						$id       = is_array( $rejected ) && array() !== $rejected ? Records::create( $type, array_diff_key( $record, $rejected ), 'draft' ) : $id;
+					}
+				} catch ( \Throwable $e ) {
+					// The caller already marks the entry failed; a thrown draft must not leave it `processing`.
+					$id = null;
 				}
 				return is_int( $id ) ? $id : null;
 			}

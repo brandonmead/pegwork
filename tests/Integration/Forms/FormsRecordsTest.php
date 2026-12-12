@@ -750,6 +750,64 @@ class FormsRecordsTest extends FormsTestCase {
 	}
 
 	/**
+	 * Another plugin's save hook that throws while the record is written must not leave a `received`
+	 * entry with no record and no alert: the entry becomes `failed`, the admin is told, the visitor sees
+	 * the "could not be processed" re-render, and no form.submitted fires.
+	 */
+	public function test_throwing_save_hook_fails_the_entry_cleanly() {
+		add_action(
+			'save_post_sifg_project',
+			static function () {
+				throw new \RuntimeException( 'CRM sync timed out' );
+			}
+		);
+
+		$result = $this->submit(
+			array(
+				'name'                => 'Seed Library',
+				'description'         => trim( str_repeat( 'Neighbors share seeds and grow food together. ', 8 ) ),
+				'sifg_project_type'   => 'nonprofit',
+				'sifg_project_status' => 'idea',
+				'sifg_impact'         => array( 'sdg-02' ),
+				'contact_email'       => 'seeds@example.org',
+			),
+			'fx_project_direct'
+		);
+
+		$this->assertSame( 'record_failed', $result['outcome'] );
+		$entry = Entries::get( $result['entry_id'] );
+		$this->assertSame( 'failed', $entry['status'] );
+		$this->assertStringContainsString( 'CRM sync timed out', implode( ' ', $entry['meta']['errors'] ) );
+		$this->assertSame( 'sent', $entry['meta']['failure_notice'] );
+		$this->assertSame( array(), $this->events_named( 'form.submitted' ) );
+		$this->assertSame( 0, get_current_user_id(), 'The submitter is restored.' );
+	}
+
+	/**
+	 * The same on confirmation: the claimed entry must not stay `processing` (stuck, out of every view's
+	 * retry path) when the write and the fallback draft throw.
+	 */
+	public function test_throwing_save_hook_on_confirm_does_not_strand_the_entry() {
+		$result         = $this->submit( $this->project_values(), 'fx_project' );
+		[ $id, $token ] = explode( '.', $this->confirm_link() );
+		add_action(
+			'save_post_sifg_project',
+			static function () {
+				throw new \RuntimeException( 'CRM sync timed out' );
+			}
+		);
+
+		$confirmed = Confirm::confirm( (int) $id, $token, self::NOW + 60 );
+
+		$this->assertSame( 'confirmed', $confirmed['outcome'] );
+		$this->assertSame( 'failed', $confirmed['status'] );
+		$entry = Entries::get( $result['entry_id'] );
+		$this->assertSame( 'failed', $entry['status'] );
+		$this->assertStringContainsString( 'CRM sync timed out', implode( ' ', $entry['meta']['errors'] ) );
+		$this->assertSame( 'sent', $entry['meta']['failure_notice'] );
+	}
+
+	/**
 	 * Update forms need edit_post on a record of the target type, keep its status and prefill its values.
 	 */
 	public function test_update_action() {

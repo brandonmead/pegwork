@@ -156,9 +156,10 @@ class FormsSubmissionTest extends FormsTestCase {
 		$this->assertSame( 'spam', $honeypot['outcome'] );
 		$this->assertSame( array( 'honeypot' ), Entries::get( $honeypot['entry_id'] )['meta']['spam'] );
 
-		$fast = $this->submit( $this->contact_values( array( 'name' => 'Fast' ) ), 'fr_contact', array(), 1 );
+		// Too fast together with another reason stays spam, with both reasons.
+		$fast = $this->submit( $this->contact_values( array( 'name' => 'Fast' ) ), 'fr_contact', array( 'url' => 'https://spam.example' ), 1 );
 		$this->assertSame( 'spam', $fast['outcome'] );
-		$this->assertSame( array( 'too_fast' ), Entries::get( $fast['entry_id'] )['meta']['spam'] );
+		$this->assertSame( array( 'honeypot', 'too_fast' ), Entries::get( $fast['entry_id'] )['meta']['spam'] );
 
 		$missing = Submission::process( pegwork_registry()->form( 'fr_contact' ), $this->contact_values( array( 'name' => 'No pot' ) ), array_diff_key( $this->control(), array( 'url' => 1 ) ), self::NOW );
 		$this->assertSame( 'spam', $missing['outcome'], 'A post without the honeypot field did not come from the form.' );
@@ -166,6 +167,54 @@ class FormsSubmissionTest extends FormsTestCase {
 		$this->assertSame( 3, $this->count_entries( 'spam' ) );
 		$this->assertCount( 0, $this->sent_mail() );
 		$this->assertCount( 0, $this->events );
+	}
+
+	/**
+	 * A send under Token::MIN_SECONDS (and nothing else wrong) is not stored as spam behind a success
+	 * message: the form re-renders with every value, a form-level message that says nothing about timing,
+	 * and a fresh token. A resend that is again too fast re-renders again; a later one is accepted.
+	 */
+	public function test_too_fast_rerenders_with_values_and_a_fresh_token() {
+		$form = pegwork_registry()->form( 'fr_contact' );
+		$fast = $this->submit( $this->contact_values( array( 'name' => 'Quick Ada' ) ), 'fr_contact', array(), 1 );
+
+		$this->assertSame( 'too_fast', $fast['outcome'] );
+		$this->assertSame( array(), $fast['errors'] );
+		$this->assertSame( 'Quick Ada', $fast['values']['name'] );
+		$this->assertNull( $fast['issued'], 'The re-render signs a fresh render time.' );
+		$this->assertSame( 0, $this->count_entries() );
+		$this->assertCount( 0, $this->sent_mail() );
+		$this->assertCount( 0, $this->events );
+
+		Submission::reset();
+		\PegworkForms\Renderer::reset();
+		$this->set_state( 'fr_contact', $fast );
+		$html = \PegworkForms\Renderer::render( 'fr_contact', self::NOW );
+		$this->assertStringContainsString( 'role="alert" tabindex="-1" autofocus><p>Please check your entries and send the form again.</p>', $html );
+		$this->assertStringContainsString( 'value="Quick Ada"', $html );
+		$this->assertStringContainsString( 'name="pegwork_form[token]" value="' . Token::create( 'fr_contact', self::NOW ) . '"', $html );
+		$this->assertDoesNotMatchRegularExpression( '/second|fast|quick(?!\s*Ada)/i', wp_strip_all_tags( $html ) );
+
+		// Sent again at once with the re-rendered token: the same re-render, never a success.
+		$again = Submission::process( $form, $this->contact_values( array( 'name' => 'Quick Ada' ) ), $this->control( 'fr_contact', 30, array( 'token' => Token::create( 'fr_contact', self::NOW ) ) ), self::NOW + 1 );
+		$this->assertSame( 'too_fast', $again['outcome'] );
+		$this->assertSame( 0, $this->count_entries() );
+
+		// A person who reads the message and sends again is accepted.
+		$later = Submission::process( $form, $this->contact_values( array( 'name' => 'Quick Ada' ) ), $this->control( 'fr_contact', 30, array( 'token' => Token::create( 'fr_contact', self::NOW ) ) ), self::NOW + 5 );
+		$this->assertSame( 'sent', $later['outcome'] );
+		$this->assertSame( 'received', Entries::get( $later['entry_id'] )['status'] );
+	}
+
+	/**
+	 * Too fast with a field error: the field errors show (nothing stored), with a fresh token.
+	 */
+	public function test_too_fast_with_errors_is_invalid() {
+		$result = $this->submit( $this->contact_values( array( 'email' => 'not an email' ) ), 'fr_contact', array(), 1 );
+		$this->assertSame( 'invalid', $result['outcome'] );
+		$this->assertArrayHasKey( 'email', $result['errors'] );
+		$this->assertNull( $result['issued'] );
+		$this->assertSame( 0, $this->count_entries() );
 	}
 
 	/**
@@ -294,6 +343,83 @@ class FormsSubmissionTest extends FormsTestCase {
 		$this->assertSame( 1, $this->count_entries() );
 		$this->assertCount( 3, $this->sent_mail() );
 		$this->assertCount( 1, $this->events );
+	}
+
+	/**
+	 * Two identical POSTs at once (a double click without JavaScript) both pass the duplicate check
+	 * before either is stored. The one that stores second must see the first and drop its own entry:
+	 * one entry, no second mail, record or event.
+	 */
+	public function test_concurrent_duplicate_is_not_stored_twice() {
+		global $wpdb;
+		$armed = false;
+		$twin  = 0;
+		$hook  = function ( $query ) use ( &$armed, &$twin ) {
+			if ( 0 === $twin && false === $armed && preg_match( "/WHERE fingerprint = '([a-f0-9]{64})'/", $query, $found ) ) {
+				$armed = $found[1];
+			} elseif ( is_string( $armed ) ) {
+				// The other request stores its entry right after this one's duplicate check.
+				$fingerprint = $armed;
+				$armed       = false;
+				$twin        = Entries::insert(
+					array(
+						'form_key'    => 'fr_contact',
+						'status'      => 'received',
+						'values'      => array(),
+						'fingerprint' => $fingerprint,
+						'created_at'  => gmdate( 'Y-m-d H:i:s', self::NOW ),
+					)
+				);
+			}
+			return $query;
+		};
+		add_filter( 'query', $hook );
+		$result = $this->submit( $this->contact_values() );
+		remove_filter( 'query', $hook );
+
+		$this->assertGreaterThan( 0, $twin, 'The other request stored its entry.' );
+		$this->assertSame( 'duplicate', $result['outcome'] );
+		$this->assertSame( 1, $this->count_entries() );
+		$this->assertSame( $twin, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i', \PegworkForms\Schema::table() ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertCount( 0, $this->sent_mail() );
+		$this->assertCount( 0, $this->events );
+	}
+
+	/**
+	 * A mailer that throws (a transport plugin's API error) must not take the submission down: the
+	 * entry is kept, the notification is recorded as failed, form.submitted still fires, the visitor
+	 * gets the success state, and core's wp_mail_failed action reports it.
+	 */
+	public function test_throwing_mailer_does_not_break_the_submission() {
+		$failed = array();
+		add_filter(
+			'pre_wp_mail',
+			static function () {
+				throw new \RuntimeException( 'Mail API unreachable' );
+			}
+		);
+		add_action(
+			'wp_mail_failed',
+			static function ( $error ) use ( &$failed ) {
+				$failed[] = $error->get_error_message();
+			}
+		);
+
+		$result = $this->submit( $this->contact_values() );
+
+		$this->assertSame( 'sent', $result['outcome'] );
+		$entry = Entries::get( $result['entry_id'] );
+		$this->assertSame( 'received', $entry['status'] );
+		$this->assertSame(
+			array(
+				'admin'     => 'failed',
+				'moderator' => 'failed',
+				'submitter' => 'failed',
+			),
+			$entry['meta']['notifications']
+		);
+		$this->assertCount( 1, $this->events );
+		$this->assertSame( array_fill( 0, 3, 'Mail API unreachable' ), $failed );
 	}
 
 	/**
@@ -469,15 +595,15 @@ class FormsSubmissionTest extends FormsTestCase {
 		$this->assertSame( 'sent', $fixed['outcome'] );
 		$this->assertSame( 'received', Entries::get( $fixed['entry_id'] )['status'] );
 
-		// A bot posting a fresh page within 3 seconds is still caught.
+		// A fresh page posted within 3 seconds is still caught (re-rendered, nothing stored).
 		$bot = $this->submit( $this->contact_values( array( 'name' => 'Bot' ) ), 'fr_contact', array(), 2 );
-		$this->assertSame( 'spam', $bot['outcome'] );
-		$this->assertSame( array( 'too_fast' ), Entries::get( $bot['entry_id'] )['meta']['spam'] );
+		$this->assertSame( 'too_fast', $bot['outcome'] );
+		$this->assertSame( 1, $this->count_entries() );
 
 		// Invalid or expired tokens are not kept: the re-render gets a fresh one.
 		$this->assertNull( $this->submit( $this->contact_values(), 'fr_contact', array( 'token' => 'nope' ) )['issued'] );
 		$this->assertNull( Token::issued( 'fr_contact', Token::create( 'fr_contact', self::NOW - Token::MAX_SECONDS - 1 ), self::NOW ) );
-		$this->assertNull( Token::issued( 'fr_contact', Token::create( 'fr_contact', self::NOW - 1 ), self::NOW ), 'Too fast is not kept either (it is stored as spam, never re-rendered).' );
+		$this->assertNull( Token::issued( 'fr_contact', Token::create( 'fr_contact', self::NOW - 1 ), self::NOW ), 'Too fast is not kept either: its re-render gets a fresh time.' );
 		$this->assertNull( Token::issued( 'other_form', Token::create( 'fr_contact', self::NOW - 30 ), self::NOW ) );
 	}
 

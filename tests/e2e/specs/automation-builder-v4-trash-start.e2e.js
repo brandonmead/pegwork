@@ -38,6 +38,7 @@ const {
 	sidebar,
 	typeInto,
 } = require( '../utils/builder' );
+const { NOTICE } = require( '../utils/notices' );
 
 const fixture = ( key ) =>
 	require(
@@ -449,7 +450,7 @@ test( 'trashing an automation another one starts is refused, naming the caller',
 		window.wp.data.dispatch( 'core/editor' ).trashPost()
 	);
 	const notice = page
-		.locator( '.components-snackbar, .components-notice' )
+		.locator( `.components-snackbar, ${ NOTICE }` )
 		.filter( { hasText: 'is started by barn_gift_receipt_start' } );
 	await expect( notice.first() ).toBeVisible();
 	await expect( page ).toHaveURL( /post\.php\?post=\d+&action=edit/ );

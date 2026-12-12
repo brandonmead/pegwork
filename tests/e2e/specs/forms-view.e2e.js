@@ -654,6 +654,51 @@ test.describe( 'JavaScript on', () => {
 		expect( stored[ 0 ].meta.spam ).toContain( 'honeypot' );
 		expect( await mail() ).toEqual( [] );
 	} );
+
+	test( 'case 7: a too-fast send comes back with everything typed, then goes through', async ( {
+		page,
+	} ) => {
+		await page.goto( pages.e2e_contact.url );
+		await page
+			.getByRole( 'textbox', { name: /^Name/ } )
+			.fill( 'Ada Lovelace' );
+		await page
+			.getByRole( 'textbox', { name: /^Email/ } )
+			.fill( 'ada@example.org' );
+		await page
+			.getByRole( 'textbox', { name: /^Message/ } )
+			.fill( 'Sent with autofill.' );
+		await page
+			.getByRole( 'checkbox', { name: /You may contact me/ } )
+			.check();
+		await Promise.all( [
+			page.waitForLoadState( 'load' ),
+			page.getByRole( 'button', { name: 'Send message' } ).click(),
+		] );
+
+		const notice = page.locator(
+			'.pegwork-form__notice--problem[role="alert"]'
+		);
+		await expect( notice ).toHaveText(
+			'Please check your entries and send the form again.'
+		);
+		await expect( notice ).toBeFocused();
+		await expect( page ).not.toHaveURL( /pegwork_sent/ );
+		await expect(
+			page.getByRole( 'textbox', { name: /^Message/ } )
+		).toHaveValue( 'Sent with autofill.' );
+		await expect(
+			page.getByRole( 'checkbox', { name: /You may contact me/ } )
+		).toBeChecked();
+		await expectAccessible( page );
+		expect( await entries( 'e2e_contact' ) ).toEqual( [] );
+
+		await page.waitForTimeout( HUMAN_PAUSE_MS );
+		await page.getByRole( 'button', { name: 'Send message' } ).click();
+		await page.waitForURL( /pegwork_sent=e2e_contact/ );
+		const stored = await entries( 'e2e_contact' );
+		expect( stored.map( ( e ) => e.status ) ).toEqual( [ 'received' ] );
+	} );
 } );
 
 test.describe( 'JavaScript off', () => {

@@ -203,9 +203,13 @@ test( 'F3: files over post_max_size give a too large notice and keep the form', 
 		buffer: Buffer.alloc( limit + 1024 * 1024, 'a' ),
 	} );
 	await page.waitForTimeout( HUMAN_PAUSE_MS );
+	// The view script refuses this send (forms-uploads.e2e.js); this checks the server's answer for a
+	// browser without JavaScript, so the form is sent past it (form.submit() fires no submit event).
 	await Promise.all( [
-		page.waitForLoadState( 'load' ),
-		page.getByRole( 'button', { name: 'Send document' } ).click(),
+		page.waitForNavigation(),
+		page.evaluate( () =>
+			document.querySelector( 'form.pegwork-form__form' ).submit()
+		),
 	] );
 
 	const notice = page.locator(

@@ -28,6 +28,7 @@ const {
 	sidebar,
 	typeInto,
 } = require( '../utils/builder' );
+const { editorNotices } = require( '../utils/notices' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -103,7 +104,7 @@ test( 'missing fields are shown at their controls, with one notice (B-06)', asyn
 	await saveByKeyboard( page );
 
 	// One notice on screen: ours, not core's "Updating failed." with every message in one line.
-	const notices = page.locator( '.components-notice' );
+	const notices = editorNotices( page );
 	const notice = notices.filter( {
 		hasText:
 			'3 problems stop this automation from saving. Each is shown at its step or setting.',

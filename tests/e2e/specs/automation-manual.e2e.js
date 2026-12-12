@@ -12,6 +12,7 @@ const { test, expect, request: requestFactory } = require( '@playwright/test' );
 const { baseURL, authFile } = require( '../utils/env' );
 const { restNonce, restUrl } = require( '../utils/records' );
 const { expectNoSeriousA11yViolations } = require( '../utils/a11y' );
+const { editorNotices } = require( '../utils/notices' );
 
 test.describe.configure( { mode: 'serial' } );
 
@@ -144,7 +145,7 @@ async function runFromGift( page, section, shot ) {
 	const message = `${ BUTTON } started. It runs in the background.`;
 	await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText( message );
 	await expect(
-		page.locator( '.components-notice' ).filter( { hasText: message } )
+		editorNotices( page ).filter( { hasText: message } )
 	).toBeVisible();
 	// Focus returns to the button, so the next action is one Tab away.
 	await expect( button ).toBeFocused();

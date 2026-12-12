@@ -90,13 +90,15 @@ final class Entries {
 	 *
 	 * @param string $fingerprint Fingerprint.
 	 * @param int    $since       Unix time.
+	 * @param int    $before      Only entries with a lower ID (the one just stored, to find an earlier twin
+	 *                            a parallel request stored); 0 for any.
 	 */
-	public static function fingerprint_seen( string $fingerprint, int $since ): bool {
+	public static function fingerprint_seen( string $fingerprint, int $since, int $before = 0 ): bool {
 		global $wpdb;
 
 		$table = Schema::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
-		$found = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE fingerprint = %s AND status <> 'spam' AND created_at >= %s AND meta NOT LIKE %s LIMIT 1", $table, $fingerprint, gmdate( 'Y-m-d H:i:s', $since ), '%' . $wpdb->esc_like( '"confirm_mail":"failed"' ) . '%' ) );
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE fingerprint = %s AND status <> 'spam' AND created_at >= %s AND meta NOT LIKE %s AND ( %d = 0 OR id < %d ) LIMIT 1", $table, $fingerprint, gmdate( 'Y-m-d H:i:s', $since ), '%' . $wpdb->esc_like( '"confirm_mail":"failed"' ) . '%', $before, $before ) );
 
 		return null !== $found;
 	}
