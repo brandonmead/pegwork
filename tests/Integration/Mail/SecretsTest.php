@@ -31,7 +31,6 @@ class SecretsTest extends WP_UnitTestCase {
 	 */
 	private function use_constant( string $name ): void {
 		$property = new ReflectionProperty( Secrets::class, 'constant' );
-		$property->setAccessible( true );
 		$property->setValue( null, $name );
 	}
 

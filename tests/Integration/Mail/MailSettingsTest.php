@@ -27,7 +27,6 @@ class MailSettingsTest extends MailTestCase {
 	 */
 	public function tear_down() {
 		$property = new ReflectionProperty( Settings::class, 'constants' );
-		$property->setAccessible( true );
 		$property->setValue(
 			null,
 			array(
@@ -217,7 +216,6 @@ class MailSettingsTest extends MailTestCase {
 		// A wp-config constant wins, the field is replaced by a note, and posted values are ignored.
 		define( 'PEGWORK_TEST_SMTP_PASSWORD', 'from-wp-config' );
 		$property = new ReflectionProperty( Settings::class, 'constants' );
-		$property->setAccessible( true );
 		$property->setValue( null, array_merge( $property->getValue(), array( 'smtp_password' => 'PEGWORK_TEST_SMTP_PASSWORD' ) ) );
 		$this->assertSame( 'constant', Settings::secret_state( 'smtp_password' ) );
 		$this->assertSame( 'from-wp-config', Settings::secret( 'smtp_password' ) );
