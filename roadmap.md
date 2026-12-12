@@ -6,7 +6,7 @@ Purpose: planned work and goals with status; completed items move to changelog.m
 - Requested: email delivery (especially Gmail and Outlook) and stable form building and submissions in Pegwork itself, not only in BarnCRM for WordPress (repo Nonprofit-Collaborative/BarnCRM-for-WordPress, which merges Pegwork `main`). Not a request to deploy to siforgood.org.
 - Email delivery: design `docs/email-delivery-design.md` (approved 2026-12-11; branch `email-delivery`): Pegwork > Email with WordPress default, SMTP (Gmail and Microsoft presets), Google sign-in (Gmail API) and Microsoft sign-in (Graph); test email, delivery log, Site Health, CLI; `Pegwork\Api\Secrets`; API 0.5.0. Merged (PR #96, 2026-12-12). Live test with real Google and Microsoft apps waits on Brandon (https site needed).
 - Forms stability: merged (PR #95, 2026-12-12).
-- Release PR for plugin 0.5.0: in review (branch `release-0.5.0`). Then merge Pegwork `main` into BarnCRM for WordPress `develop`.
+- Release 0.5.0: merged (PR #97, 2026-12-12). Merging Pegwork `main` into BarnCRM for WordPress `develop` (BarnCRM branch `pegwork-050`): in progress.
 
 ## Phases
 1. Foundation: schema registry, types, fields, taxonomies, REST, JSON export. Gate: config exports and re-imports cleanly. Status: PRs 1-5 and 7 merged; PR 6 (export/import, gate test) in review, done when merged; PR 8 (sifg-config sign-off) next.
