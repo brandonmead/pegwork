@@ -297,6 +297,83 @@ class FormsSubmissionTest extends FormsTestCase {
 	}
 
 	/**
+	 * Two identical POSTs at once (a double click without JavaScript) both pass the duplicate check
+	 * before either is stored. The one that stores second must see the first and drop its own entry:
+	 * one entry, no second mail, record or event.
+	 */
+	public function test_concurrent_duplicate_is_not_stored_twice() {
+		global $wpdb;
+		$armed = false;
+		$twin  = 0;
+		$hook  = function ( $query ) use ( &$armed, &$twin ) {
+			if ( 0 === $twin && false === $armed && preg_match( "/WHERE fingerprint = '([a-f0-9]{64})'/", $query, $found ) ) {
+				$armed = $found[1];
+			} elseif ( is_string( $armed ) ) {
+				// The other request stores its entry right after this one's duplicate check.
+				$fingerprint = $armed;
+				$armed       = false;
+				$twin        = Entries::insert(
+					array(
+						'form_key'    => 'fr_contact',
+						'status'      => 'received',
+						'values'      => array(),
+						'fingerprint' => $fingerprint,
+						'created_at'  => gmdate( 'Y-m-d H:i:s', self::NOW ),
+					)
+				);
+			}
+			return $query;
+		};
+		add_filter( 'query', $hook );
+		$result = $this->submit( $this->contact_values() );
+		remove_filter( 'query', $hook );
+
+		$this->assertGreaterThan( 0, $twin, 'The other request stored its entry.' );
+		$this->assertSame( 'duplicate', $result['outcome'] );
+		$this->assertSame( 1, $this->count_entries() );
+		$this->assertSame( $twin, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i', \PegworkForms\Schema::table() ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertCount( 0, $this->sent_mail() );
+		$this->assertCount( 0, $this->events );
+	}
+
+	/**
+	 * A mailer that throws (a transport plugin's API error) must not take the submission down: the
+	 * entry is kept, the notification is recorded as failed, form.submitted still fires, the visitor
+	 * gets the success state, and core's wp_mail_failed action reports it.
+	 */
+	public function test_throwing_mailer_does_not_break_the_submission() {
+		$failed = array();
+		add_filter(
+			'pre_wp_mail',
+			static function () {
+				throw new \RuntimeException( 'Mail API unreachable' );
+			}
+		);
+		add_action(
+			'wp_mail_failed',
+			static function ( $error ) use ( &$failed ) {
+				$failed[] = $error->get_error_message();
+			}
+		);
+
+		$result = $this->submit( $this->contact_values() );
+
+		$this->assertSame( 'sent', $result['outcome'] );
+		$entry = Entries::get( $result['entry_id'] );
+		$this->assertSame( 'received', $entry['status'] );
+		$this->assertSame(
+			array(
+				'admin'     => 'failed',
+				'moderator' => 'failed',
+				'submitter' => 'failed',
+			),
+			$entry['meta']['notifications']
+		);
+		$this->assertCount( 1, $this->events );
+		$this->assertSame( array_fill( 0, 3, 'Mail API unreachable' ), $failed );
+	}
+
+	/**
 	 * Security review I-05: the same values from another submitter (another IP) are not a repeat.
 	 */
 	public function test_identical_values_from_another_submitter_are_stored() {

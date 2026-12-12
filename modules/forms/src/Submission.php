@@ -377,6 +377,15 @@ final class Submission {
 			Uploads::delete( $values );
 			return $fail( 'failed' );
 		}
+		if ( Entries::fingerprint_seen( $fingerprint, $now - self::DUPLICATE_WINDOW, $entry_id ) ) {
+			// A parallel request with the same values (a double click without JavaScript) passed the
+			// duplicate check above too and stored first: the earlier entry wins, this one goes (files too).
+			Entries::delete( array( $entry_id ) );
+			return array(
+				'outcome'  => 'duplicate',
+				'entry_id' => 0,
+			);
+		}
 
 		$context = array(
 			'entry_id' => $entry_id,
