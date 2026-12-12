@@ -131,6 +131,10 @@ final class Email {
 			. '.pegwork-email .pegwork-inline-form{display:inline-block;margin-inline-end:8px;}'
 			. '.pegwork-email .pegwork-pages{margin:1em 0;display:flex;gap:1em;}'
 			. '.pegwork-email .pegwork-result-failed{color:#b32d2e;font-weight:600;}'
+			. '.pegwork-email .pegwork-setup-steps{max-width:800px;margin:1em 0;padding:.5em 1em;background:#fff;border:1px solid #c3c4c7;}'
+			. '.pegwork-email .pegwork-setup-steps summary{cursor:pointer;font-weight:600;}'
+			. '.pegwork-email .pegwork-setup-steps li{margin:.6em 0;}'
+			. '.pegwork-email .pegwork-copy-status{margin-inline-start:8px;}'
 		);
 		wp_register_script( 'pegwork-email', false, array(), PEGWORK_VERSION, true );
 		wp_enqueue_script( 'pegwork-email' );
@@ -140,6 +144,15 @@ final class Email {
 			. 'function s(){var t=f.querySelector("input[name=transport]:checked"),v=t?t.value:"",p=f.querySelector("select[name=\'smtp[preset]\']");'
 			. 'f.querySelectorAll("[data-pegwork-transport]").forEach(function(e){e.hidden=e.getAttribute("data-pegwork-transport")!==v;});'
 			. 'f.querySelectorAll("[data-pegwork-preset]").forEach(function(e){e.hidden=!p||e.getAttribute("data-pegwork-preset")!==p.value;});}'
+			. 'f.querySelectorAll("[data-pegwork-copy]").forEach(function(i){var b=document.createElement("button"),m=document.createElement("span");'
+			. 'b.type="button";b.className="button";b.textContent=i.getAttribute("data-pegwork-copy");'
+			. 'm.className="pegwork-copy-status";m.setAttribute("role","status");m.setAttribute("aria-live","polite");'
+			. 'function say(k){m.textContent=i.getAttribute(k);}'
+			. 'b.addEventListener("click",function(){i.focus();i.select();m.textContent="";'
+			. 'var ok=false;try{ok=document.execCommand("copy");}catch(e){}'
+			. 'if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(i.value).then(function(){say("data-pegwork-copied");},function(){say(ok?"data-pegwork-copied":"data-pegwork-copy-failed");});}'
+			. 'else{say(ok?"data-pegwork-copied":"data-pegwork-copy-failed");}});'
+			. 'i.insertAdjacentElement("afterend",m);i.insertAdjacentElement("afterend",b);});'
 			. 'f.addEventListener("change",s);s();})();'
 		);
 	}
@@ -302,9 +315,13 @@ final class Email {
 		if ( $google ) {
 			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Set the app\'s publishing status to "In production" (or its user type to "Internal" on Google Workspace). An app left in "Testing" stops working after 7 days and needs signing in again.', 'pegwork' ) . '</p></div>';
 		}
+		if ( $google ) {
+			$connected = '' !== (string) $settings['google']['account'] && 'saved' === Settings::secret_state( 'google_refresh' );
+			self::render_google_steps( ! $connected );
+		}
 		echo '<table class="form-table" role="presentation"><tbody>';
 		echo '<tr><th scope="row"><label for="pegwork-' . esc_attr( $provider ) . '-redirect">' . esc_html__( 'Redirect URI', 'pegwork' ) . '</label></th><td>';
-		echo '<input type="text" readonly class="large-text code" id="pegwork-' . esc_attr( $provider ) . '-redirect" value="' . esc_attr( OAuth::redirect_uri() ) . '" aria-describedby="pegwork-' . esc_attr( $provider ) . '-redirect-description">';
+		echo '<input type="text" readonly class="large-text code" id="pegwork-' . esc_attr( $provider ) . '-redirect" data-pegwork-copy="' . esc_attr__( 'Copy', 'pegwork' ) . '" data-pegwork-copied="' . esc_attr__( 'Copied to the clipboard.', 'pegwork' ) . '" data-pegwork-copy-failed="' . esc_attr__( 'Could not copy. Select the address and copy it.', 'pegwork' ) . '" value="' . esc_attr( OAuth::redirect_uri() ) . '" aria-describedby="pegwork-' . esc_attr( $provider ) . '-redirect-description">';
 		echo '<p class="description" id="pegwork-' . esc_attr( $provider ) . '-redirect-description">' . esc_html__( 'Copy this exactly into the app\'s redirect URIs. It must be https unless the site runs on localhost.', 'pegwork' ) . '</p></td></tr>';
 		self::text_row( 'pegwork-' . $provider . '-client-id', $provider . '[client_id]', $google ? __( 'Client ID', 'pegwork' ) : __( 'Application (client) ID', 'pegwork' ), (string) $settings[ $provider ]['client_id'], '', 'text', 'off', 'large-text code' );
 		if ( ! $google ) {
@@ -312,6 +329,52 @@ final class Email {
 		}
 		self::secret_row( $provider . '_client_secret', 'pegwork-' . $provider . '-client-secret', __( 'Client secret', 'pegwork' ) );
 		echo '</tbody></table></div>';
+	}
+
+	/**
+	 * One link to a Google Cloud console page, opening in a new tab.
+	 *
+	 * @param string $url  Console URL.
+	 * @param string $text Link text (already translated).
+	 */
+	private static function console_link( string $url, string $text ): string {
+		return '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $text )
+			. '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'pegwork' ) . '</span></a>';
+	}
+
+	/**
+	 * Prints the collapsible Google Cloud setup checklist.
+	 *
+	 * @param bool $open Whether it starts open (no account connected yet).
+	 */
+	private static function render_google_steps( bool $open ): void {
+		$base = 'https://console.cloud.google.com/';
+		echo '<details class="pegwork-setup-steps"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Google setup steps', 'pegwork' ) . '</summary><ol>';
+		$steps   = array(
+			/* translators: 1: link "Create a project", 2: example project name. */
+			sprintf( esc_html__( '%1$s and name it, for example, "%2$s". Make sure it is the selected project afterwards.', 'pegwork' ), self::console_link( $base . 'projectcreate', __( 'Create a project', 'pegwork' ) ), esc_html__( 'Website email', 'pegwork' ) ),
+			/* translators: 1: link "Open the Gmail API page", 2: button name. */
+			sprintf( esc_html__( '%1$s and press %2$s.', 'pegwork' ), self::console_link( $base . 'apis/library/gmail.googleapis.com', __( 'Open the Gmail API page', 'pegwork' ) ), '<strong>' . esc_html__( 'Enable', 'pegwork' ) . '</strong>' ),
+			/* translators: 1: link "Set up sign-in", 2: button name, 3: link "Audience page", 4: status name. */
+			sprintf( esc_html__( '%1$s and press %2$s. Choose Internal if the sending account is in Google Workspace. Otherwise choose External, then on the %3$s set the app to %4$s so the connection does not expire after 7 days. (For a quick test, staying in Testing with yourself added as a test user also works.)', 'pegwork' ), self::console_link( $base . 'auth/overview', __( 'Set up sign-in', 'pegwork' ) ), '<strong>' . esc_html__( 'Get started', 'pegwork' ) . '</strong>', self::console_link( $base . 'auth/audience', __( 'Audience page', 'pegwork' ) ), '<strong>' . esc_html__( 'In production', 'pegwork' ) . '</strong>' ),
+			/* translators: 1: link "Create the client", 2: client type. */
+			sprintf( esc_html__( '%1$s with type %2$s. Paste the Redirect URI shown below under Authorized redirect URIs, then copy the Client ID and Client secret into the fields below and press Save Changes.', 'pegwork' ), self::console_link( $base . 'auth/clients/create', __( 'Create the client', 'pegwork' ) ), '<strong>' . esc_html__( 'Web application', 'pegwork' ) . '</strong>' ),
+			/* translators: %s: button name. */
+			sprintf( esc_html__( 'Press %s.', 'pegwork' ), '<strong>' . esc_html__( 'Sign in with Google', 'pegwork' ) . '</strong>' ),
+		);
+		$allowed = array(
+			'a'      => array(
+				'href'   => true,
+				'target' => true,
+				'rel'    => true,
+			),
+			'span'   => array( 'class' => true ),
+			'strong' => array(),
+		);
+		foreach ( $steps as $step ) {
+			echo '<li>' . wp_kses( $step, $allowed ) . '</li>';
+		}
+		echo '</ol></details>';
 	}
 
 	/**

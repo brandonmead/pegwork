@@ -30,21 +30,19 @@ Choose **Provider**:
 
 Pegwork sends with the Gmail API (`users.messages.send`, scope `gmail.send`: it can send as the account and do nothing else, such as read mail). You create the OAuth client in your own Google Cloud project, free.
 
-1. Open Pegwork > Email, choose **Google**, and copy the **Redirect URI** shown (`https://your-site/wp-admin/admin-post.php`). The site must use https.
-2. Go to <https://console.cloud.google.com/>, sign in with the account (or a Workspace admin account), and create a project (project picker > New project), such as "Website email".
-3. APIs & Services > Library: search **Gmail API** and press **Enable**.
-4. Google Auth Platform (also listed as OAuth consent screen) > Get started:
-   - App name: your organization's name; user support email: yours.
-   - Audience: **Internal** if you use Google Workspace and the sending account is in it (no review, no expiry). Otherwise **External**.
-   - Contact email: yours. Agree and create.
-5. Data access > Add or remove scopes: add `https://www.googleapis.com/auth/gmail.send` (manually, if the list does not show it). Save.
-6. **External only**: Audience > Publishing status > **Publish app**, so it is **In production**. See the trap below.
-7. Clients > Create client: Application type **Web application**, name "WordPress". Under Authorized redirect URIs, add the Redirect URI from step 1 exactly. Create.
-8. Copy the **Client ID** and **Client secret** (Google may show the secret only once) into Pegwork > Email, and press **Save Changes**.
-9. Press **Sign in with Google**, choose the sending account and allow access. An unverified External app first shows "Google hasn't verified this app": choose Advanced > Go to (your app). That is expected for your own organization's accounts.
-10. The screen shows "Connected as ...". Send a test email.
+The screen shows these steps as a checklist with the same links when **Google** is chosen.
 
-**The Testing trap.** An External app left in **Testing** issues refresh tokens that expire after 7 days: sending stops a week later and the screen and Site Health say the connection needs signing in again. Publish the app (step 6) or use Internal (step 4). Publishing an unverified app is fine for your own accounts; Google limits unverified apps to 100 users, far more than one website needs.
+1. Open Pegwork > Email, choose **Google**, and copy the **Redirect URI** shown with its Copy button (`https://your-site/wp-admin/admin-post.php`). The site must use https.
+2. [Create a project](https://console.cloud.google.com/projectcreate), such as "Website email", and make sure it is the selected project afterwards.
+3. Open the [Gmail API page](https://console.cloud.google.com/apis/library/gmail.googleapis.com) and press **Enable**.
+4. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and press **Get started**. Audience: **Internal** if the sending account is in Google Workspace (no review, no expiry), otherwise **External**.
+5. **External only**: on the [Audience page](https://console.cloud.google.com/auth/audience), set the publishing status to **In production**. See the trap below.
+6. [Create the client](https://console.cloud.google.com/auth/clients/create): type **Web application**, and paste the Redirect URI under Authorized redirect URIs.
+7. Copy the **Client ID** and **Client secret** (Google may show the secret only once) into Pegwork > Email, and press **Save Changes**.
+8. Press **Sign in with Google**, choose the sending account and allow access. An unverified External app first shows "Google hasn't verified this app": choose Advanced > Go to (your app). That is expected for your own organization's accounts.
+9. The screen shows "Connected as ...". Send a test email.
+
+**The Testing trap.** An External app left in **Testing** issues refresh tokens that expire after 7 days: sending stops a week later and the screen and Site Health say the connection needs signing in again. Publish the app (step 5) or use Internal (step 4). Publishing an unverified app is fine for your own accounts; Google limits unverified apps to 100 users, far more than one website needs.
 
 Gmail sending limits apply (about 500 recipients a day for Gmail, 2,000 for Workspace).
 
