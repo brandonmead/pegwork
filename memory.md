@@ -3,6 +3,8 @@
 Purpose: project context and decision rationale not derivable from code or git.
 
 - Why build: justified only by BarnCRM for WordPress needing one coherent schema/forms/automation layer.
+- Email delivery built in, not left to an SMTP plugin (Brandon, 2026-12-11): offered FluentSMTP (free, already does Gmail and Outlook sign-in) as the simpler baseline; he chose built-in so there is one plugin and delivery status shows in Pegwork's own screens (receipts and acknowledgments need reportable delivery). Sending stays behind `wp_mail()` so every caller and `wp_mail_failed` keep working. No automatic WordPress-default fallback: it would send mail that fails domain alignment without anyone noticing.
+- Secrets master key (2026-12-11): `PEGWORK_SECRETS_KEY` when defined, else derived from the wp-config salts, so a DB copy alone never reveals a secret and setup needs no wp-config edit; salt or key changes mean re-entering secrets. Supersedes BarnCRM Milestone C's "refuse to save without the constant".
 - Why one plugin with switches: every module depends on the core registry and event bus, so splitting adds version-compat and API burden for one maintainer with no user gain.
 - Why JSON-in-git as source of truth: avoids ACF-style DB drift.
 - Stored content keys never contain the product prefix, so renames never migrate content.
