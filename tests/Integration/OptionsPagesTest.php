@@ -348,14 +348,14 @@ class OptionsPagesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Administrators see both screens at positions 10 and 11, between Overview and Modules.
+	 * Administrators see both screens at positions 10 and 11, between Overview and Email.
 	 */
 	public function test_admin_menu_order() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		do_action( 'admin_menu', '' );
 
 		$this->assertSame(
-			array( ADMIN_MENU, Screen::slug( 'sifg_settings' ), Screen::slug( 'talk_settings' ), 'pegwork-modules' ),
+			array( ADMIN_MENU, Screen::slug( 'sifg_settings' ), Screen::slug( 'talk_settings' ), 'pegwork-email', 'pegwork-modules' ),
 			array_values( array_column( $GLOBALS['submenu'][ ADMIN_MENU ], 2 ) )
 		);
 		$this->assertSame( 'Site settings', $GLOBALS['submenu'][ ADMIN_MENU ][1][0] );

@@ -13,6 +13,7 @@ tests/e2e/mu-plugins/pegwork-e2e-links.php  signed link helpers: Project create 
 tests/e2e/mu-plugins/pegwork-e2e-webhooks.php  webhook test package, in-process receiver for receiver.e2e.test, fixed test secret on reset, receiver down switch (docs/automation.md)
 tests/e2e/mu-plugins/pegwork-e2e-barn.php  registers tests/e2e/packages/barn (BarnCRM types, relationships, form, options page), sample gift with a linked donor, sample task (POST barn/task: name, due_on, assignee_email, done), sample volunteer (POST barn/volunteer: name, email, interest), editor user and volunteer manager address (POST barn/editor), saved automation vs fixture in canonical form (barn or v4 fixtures), reset (BarnCRM site automations, runs, gifts, tasks, volunteers, the editor user) (docs/automation.md)
 tests/e2e/mu-plugins/pegwork-e2e-manual.php  registers tests/e2e/packages/manual (two manual automations, one on the BarnCRM gift), their runs, reset (their runs, rate buckets) (docs/automation.md)
+tests/e2e/mu-plugins/pegwork-e2e-mail.php  email catcher switch (catches every wp_mail() last, fails fail@ addresses), caught list, reset (email settings, secrets, delivery log) (docs/email.md)
 tests/e2e/packages/                   file packages that only the browser tests register
 tests/e2e/utils/                      env, auth, records, a11y, no-js, fixtures, builder (keyboard helpers for the automation editor)
 tests/e2e/specs/                      *.e2e.js (not *.spec.js, which Vitest would run)

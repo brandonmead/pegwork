@@ -1,7 +1,8 @@
 <?php
 /**
  * Uninstall, on every site of a multisite network: runs each module's uninstall.php (module tables, such as
- * automation run logs), drops the rate limit table, then deletes pegwork_* options and Pegwork transients.
+ * automation run logs), drops the rate limit and email log tables, then deletes pegwork_* options (including
+ * the email settings and sealed secrets) and Pegwork transients.
  * Content (posts, meta, terms) is never deleted, nor are form entries and uploaded files (readme.txt).
  *
  * @package Pegwork
@@ -18,6 +19,9 @@ $pegwork_uninstall_site = static function (): void {
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Fixed table name; rate limit counters are not content.
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}pegwork_throttle" );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Fixed table name; the email delivery log is not content.
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}pegwork_mail_log" );
+	wp_unschedule_hook( 'pegwork_mail_log_prune' );
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off prefix lookup at uninstall; no API lists options by prefix.
 	$pegwork_options = $wpdb->get_col(

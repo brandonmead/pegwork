@@ -6,7 +6,7 @@ For add-on plugins and for Pegwork's own optional modules.
 
 Everything in the `Pegwork\Api` namespace (`src/Api/`) is public and follows semantic versioning: no breaking change without a major release. Everything else under `Pegwork\` is internal and may change in any release. Do not call it from an add-on.
 
-The API version is `Pegwork\Api\VERSION` (0.2.0 adds `ADMIN_MENU`, `Events`, `Records`, `Registry::meta_key()`, `Registry::relationships_for()`, the registry section accessors below, `pegwork_get_field()`, `pegwork_get_option()`, the form functions `pegwork_sanitize_field()`, `pegwork_validate_fields()`, `pegwork_save_form()`, `pegwork_delete_form()`, `Throttle` and the `pegwork_client_ip` filter, and the automation functions `pegwork_save_automation()`, `pegwork_delete_automation()`, added in Phase 6 without a version change because they are additive). 0.3.0 (Automation v3) adds `Records::find()`, `Records::relate()`, `Records::unrelate()` and relationship keys in `Records::create()` and `update()` values (before 0.3.0 they were rejected as unknown keys), and relationship keys in record event `changed` and `old`. Add-ons using them check `version_compare( Pegwork\Api\VERSION, '0.3.0', '>=' )`. 0.4.0 (Automation v4) adds `Records::trash()`, the `pegwork_records_trash_enabled` filter and the `created` property of `Records::find()`; check `'0.4.0'`. The plugin version stays 0.3.0 until Automation v4 sign-off.
+The API version is `Pegwork\Api\VERSION` (0.2.0 adds `ADMIN_MENU`, `Events`, `Records`, `Registry::meta_key()`, `Registry::relationships_for()`, the registry section accessors below, `pegwork_get_field()`, `pegwork_get_option()`, the form functions `pegwork_sanitize_field()`, `pegwork_validate_fields()`, `pegwork_save_form()`, `pegwork_delete_form()`, `Throttle` and the `pegwork_client_ip` filter, and the automation functions `pegwork_save_automation()`, `pegwork_delete_automation()`, added in Phase 6 without a version change because they are additive). 0.3.0 (Automation v3) adds `Records::find()`, `Records::relate()`, `Records::unrelate()` and relationship keys in `Records::create()` and `update()` values (before 0.3.0 they were rejected as unknown keys), and relationship keys in record event `changed` and `old`. Add-ons using them check `version_compare( Pegwork\Api\VERSION, '0.3.0', '>=' )`. 0.4.0 (Automation v4) adds `Records::trash()`, the `pegwork_records_trash_enabled` filter and the `created` property of `Records::find()`; check `'0.4.0'`. 0.5.0 (email delivery) adds `Secrets`, `Mail::transport()`, `Mail::log()` and the `pegwork_mail_source` and `pegwork_mail_log_days` filters; check `'0.5.0'`. The plugin version moves to 0.5.0 in its release.
 
 CI enforces the same rule for bundled modules: PHP under `modules/` may not reference any `Pegwork\` namespace other than `Pegwork\Api` (`bin/check-module-boundary.sh`).
 
@@ -224,9 +224,10 @@ add_action(
 | 10 to 19 | each options page | `pegwork-options-{key}` | core |
 | 20, 21 | Forms, Entries | `pegwork-forms`, `pegwork-entries` (capability `pegwork_forms_capability`) | `forms` |
 | 30 | Automations | `pegwork-automations` | `automation` |
+| 80 | Email | `pegwork-email` | core |
 | 90 | Modules | `pegwork-modules` | core |
 
-WordPress treats `position` as an index into the submenu built so far, not a sort key. Pegwork therefore adds Overview first (`admin_menu` priority 9, position 0) and Modules last (priority 999); screens added at the default priority sit between them in the order they register. Pass the position from the table anyway.
+WordPress treats `position` as an index into the submenu built so far, not a sort key. Pegwork therefore adds Overview first (`admin_menu` priority 9, position 0), Email after the default-priority screens (priority 100) and Modules last (priority 999); screens added at the default priority sit between Overview and Email in the order they register. Pass the position from the table anyway.
 
 A screen may use a capability lower than `manage_options` (an options page for editors, for example). `add_submenu_page()` leaves out screens the user cannot open, so for such a user that screen is the menu's first item and the top-level Pegwork link opens it; Overview and Modules stay denied.
 
@@ -340,3 +341,42 @@ Throttle::clear( $bucket );             // Forget a bucket.
 `take()` returns 0 when the hit was counted; `max` 0 or less turns the limit off. If the table is missing it fails open (returns 0). Prefix bucket names with your plugin's slug.
 
 `Throttle::client_ip()` is `REMOTE_ADDR`, then the `pegwork_client_ip` filter (`( string $ip )`), validated (`''` when not an IP). Every Pegwork limit keys on it; behind a proxy, return the proxy's client header only when the request came from the proxy's own addresses (Cloudflare example in `docs/forms.md`, Rate limits).
+
+## Email delivery
+
+Send email with `wp_mail()` as usual. Pegwork routes it through the method chosen on Pegwork > Email (WordPress default, SMTP, Google or Microsoft sign-in) and logs every call to `{prefix}pegwork_mail_log` from `wp_mail_succeeded` and `wp_mail_failed`, whatever the method. Setup for site owners: `docs/email.md`.
+
+```php
+use Pegwork\Api\Mail;
+
+Mail::transport();                                       // 'default', 'smtp', 'google' or 'microsoft'.
+Mail::log( array( 'status' => 'failed', 'limit' => 20 ) ); // Newest first.
+
+// Tag your emails in the log (64 characters at most), around your own wp_mail() call.
+$source = fn() => 'myplugin-receipt';
+add_filter( 'pegwork_mail_source', $source );
+wp_mail( $to, $subject, $body );
+remove_filter( 'pegwork_mail_source', $source );
+
+// Keep the log 90 days instead of 30; 0 turns logging off (the next daily prune empties it).
+add_filter( 'pegwork_mail_log_days', fn() => 90 );
+```
+
+`Mail::log( $args )` takes `status` (`sent`, `failed` or `''`), `limit` (1 to 500, default 50), `offset` and `since` (Unix time), and returns rows `{ id, created_at (UTC, Y-m-d H:i:s), to (To, Cc and Bcc addresses), subject, transport, status, error, source }`. Message bodies are never stored. `pegwork_mail_source` also receives the `wp_mail()` data as its second argument.
+
+A failed send returns `false` from `wp_mail()` and fires `wp_mail_failed` with the provider's message (Google and Microsoft) or PHPMailer's (SMTP). Pegwork never falls back to WordPress default sending, and does not retry: callers that need retries keep their own (automation steps retry `mail_failed`).
+
+## Secrets
+
+`Pegwork\Api\Secrets` (API 0.5.0) encrypts secrets for storage in options with libsodium `crypto_secretbox` (sodium_compat on servers without the extension), so a database copy or backup alone never reveals one.
+
+```php
+use Pegwork\Api\Secrets;
+
+if ( Secrets::available() ) {
+	update_option( 'myplugin_api_key', Secrets::seal( $key, 'myplugin:api_key' ), false );
+}
+$key = Secrets::open( (string) get_option( 'myplugin_api_key' ), 'myplugin:api_key' ); // null when unreadable.
+```
+
+Each context gets its own key, derived from the master key, so a value only opens with the context it was sealed with. The master key is the wp-config constant `PEGWORK_SECRETS_KEY` (32 random bytes, base64: `php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'`) when defined, else it is derived from the wp-config salts (`SECURE_AUTH_KEY` and `SECURE_AUTH_SALT`). Changing either makes every sealed value unreadable: `open()` returns null, and your screen should ask for the secret again. Prefix contexts with your plugin's slug, and never send a secret back to the browser.

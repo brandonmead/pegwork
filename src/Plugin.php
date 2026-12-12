@@ -64,12 +64,19 @@ final class Plugin {
 		Admin\EditorPanel::register();
 		Admin\Menu::register();
 		Admin\SiteHealth::register();
+		Admin\Email::register();
 		Options\Screen::register();
+		Mail\Delivery::register();
+		Mail\Log::register();
+		Mail\OAuth::register();
+		Mail\Privacy::register();
+		Mail\Health::register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'pegwork schema', SchemaCommand::class );
 			\WP_CLI::add_command( 'pegwork relationship', Cli\RelationshipCommand::class );
 			\WP_CLI::add_command( 'pegwork options', Cli\OptionsCommand::class );
+			\WP_CLI::add_command( 'pegwork mail', Cli\MailCommand::class );
 		}
 	}
 
@@ -89,6 +96,7 @@ final class Plugin {
 	public static function deactivate(): void {
 		delete_option( 'rewrite_rules' );
 		delete_option( Registrar::HASH_OPTION );
+		wp_unschedule_hook( Mail\Log::PRUNE_HOOK );
 	}
 
 	/**
@@ -129,11 +137,12 @@ final class Plugin {
 	}
 
 	/**
-	 * Runs once all plugins are loaded: installs the rate limit table when needed, loads the enabled modules
-	 * (they boot on pegwork_loaded) and registers the CLI commands.
+	 * Runs once all plugins are loaded: installs the rate limit and email log tables when needed, loads the
+	 * enabled modules (they boot on pegwork_loaded) and registers the CLI commands.
 	 */
 	public static function plugins_loaded(): void {
 		Throttle\Schema::maybe_install();
+		Mail\Schema::maybe_install();
 		Modules\Loader::load();
 		self::register_module_cli();
 	}
