@@ -161,4 +161,33 @@ class FormsViewTest extends FormsTestCase {
 		);
 		$this->assertSame( 'number', array_column( $config['items'], null, 'key' )['age']['type'] );
 	}
+
+	/**
+	 * File items carry their size limit (the server's, as Uploads::check() applies it) and a form with
+	 * files the post_max_size limit, so the script can stop a send that PHP would drop with every
+	 * typed value. Forms without files carry neither.
+	 */
+	public function test_config_carries_upload_limits() {
+		$config = $this->config( $this->block( 'fr_upload' ) );
+		$doc    = array_column( $config['items'], null, 'key' )['doc'];
+
+		$this->assertSame(
+			array(
+				'bytes' => 10485, // max_size_mb 0.01, floored like Uploads::max_bytes().
+				'text'  => size_format( 10485 ),
+			),
+			$doc['max_size']
+		);
+		$this->assertSame(
+			array(
+				'bytes' => \PegworkForms\Submission::max_post_bytes(),
+				'text'  => size_format( \PegworkForms\Submission::max_post_bytes() ),
+			),
+			$config['max_post']
+		);
+		$this->assertArrayNotHasKey( 'max_size', array_column( $config['items'], null, 'key' )['email'] );
+
+		$plain = $this->config( $this->block( 'fr_contact' ) );
+		$this->assertArrayNotHasKey( 'max_post', $plain );
+	}
 }

@@ -231,6 +231,40 @@ test( 'a refused file shows its error; a problem elsewhere asks to choose the fi
 	expect( await entries() ).toEqual( [] );
 } );
 
+test( 'with JavaScript, a file over the limit is caught before sending, keeping what was typed', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await page.goto( pageUrl );
+	await page.getByRole( 'textbox', { name: /^Name/ } ).fill( 'Ada Lovelace' );
+	await page
+		.getByRole( 'textbox', { name: /^Email/ } )
+		.fill( 'ada@example.org' );
+	await page.getByLabel( /^Document/ ).setInputFiles( {
+		name: 'big.pdf',
+		mimeType: 'application/pdf',
+		buffer: Buffer.concat( [ PDF, Buffer.alloc( 1536 * 1024, 32 ) ] ),
+	} );
+	await page.waitForTimeout( HUMAN_PAUSE_MS );
+	const url = page.url();
+	await page.getByRole( 'button', { name: 'Send document' } ).click();
+
+	const summary = page.locator( '.pegwork-form__errors' );
+	await expect( summary ).toBeFocused();
+	await expect( summary ).toContainText(
+		'The file for Document is too large. Choose a file up to 1 MB.'
+	);
+	await expect( page.getByLabel( /^Document/ ) ).toHaveAttribute(
+		'aria-invalid',
+		'true'
+	);
+	expect( page.url() ).toBe( url );
+	await expect( page.getByRole( 'textbox', { name: /^Name/ } ) ).toHaveValue(
+		'Ada Lovelace'
+	);
+	expect( await entries() ).toEqual( [] );
+} );
+
 test( 'the entry links the file; downloads need the capability and a nonce', async ( {
 	page,
 	browser,
