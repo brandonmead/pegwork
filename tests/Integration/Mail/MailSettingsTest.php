@@ -295,6 +295,40 @@ class MailSettingsTest extends MailTestCase {
 	}
 
 	/**
+	 * The Google checklist sits in the Google section only, links open safely in a new tab, is open until
+	 * connected, and the redirect URI input carries the strings the Copy button needs.
+	 */
+	public function test_google_setup_checklist() {
+		$html = $this->render();
+		$this->assertSame( 1, substr_count( $html, 'class="pegwork-setup-steps"' ) );
+		$this->assertStringContainsString( '<details class="pegwork-setup-steps" open><summary>Google setup steps</summary>', $html );
+		preg_match( '/<div data-pegwork-transport="google">.*?(?=<div data-pegwork-transport="microsoft">)/s', $html, $google );
+		$this->assertStringContainsString( 'pegwork-setup-steps', $google[0] );
+		preg_match( '/<div data-pegwork-transport="microsoft">.*/s', $html, $microsoft );
+		$this->assertStringNotContainsString( 'pegwork-setup-steps', $microsoft[0] );
+		$this->assertStringNotContainsString( 'console.cloud.google.com', $microsoft[0] );
+
+		foreach ( array(
+			'projectcreate',
+			'apis/library/gmail.googleapis.com',
+			'auth/overview',
+			'auth/audience',
+			'auth/clients/create',
+		) as $path ) {
+			$this->assertSame( 1, preg_match( '#<a href="https://console\.cloud\.google\.com/' . preg_quote( $path, '#' ) . '" (?=[^>]*rel="noopener noreferrer")(?=[^>]*target="_blank")#', $html ), $path );
+		}
+		$this->assertStringContainsString( '(opens in a new tab)', $html );
+		$this->assertSame( 0, preg_match( '/<a (?![^>]*rel="noopener noreferrer")[^>]*target="_blank"/', $html ) );
+		$this->assertStringContainsString( 'data-pegwork-copy="Copy"', $html );
+		$this->assertStringContainsString( 'data-pegwork-copied="Copied to the clipboard."', $html );
+		$this->assertStringContainsString( 'Press <strong>Sign in with Google</strong>.', $html );
+
+		$this->connect( 'google' );
+		$this->assertStringNotContainsString( '<details class="pegwork-setup-steps" open>', $this->render() );
+		$this->assertStringContainsString( '<details class="pegwork-setup-steps">', $this->render() );
+	}
+
+	/**
 	 * The screen is a Pegwork submenu, with labelled fields, the redirect URI and the Testing trap.
 	 */
 	public function test_screen_markup() {

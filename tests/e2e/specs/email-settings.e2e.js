@@ -166,3 +166,65 @@ test( 'test emails reach the log, failures are filtered and noticed', async ( {
 	}
 	await page.setViewportSize( { width: 1280, height: 900 } );
 } );
+
+test( 'Google setup checklist shows with links and a Copy button for the redirect URI', async ( {
+	page,
+	context,
+} ) => {
+	await context.grantPermissions( [ 'clipboard-read', 'clipboard-write' ] );
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await page.goto( SCREEN );
+
+	const steps = page.locator( 'details.pegwork-setup-steps' );
+	await expect( steps ).toBeHidden();
+	await page.getByRole( 'radio', { name: 'Google' } ).check();
+	await expect( steps ).toBeVisible();
+	await expect( steps ).toHaveAttribute( 'open', '' );
+	await expect(
+		steps.getByText( 'Google setup steps', { exact: true } )
+	).toBeVisible();
+	await expect( steps.locator( 'li' ) ).toHaveCount( 5 );
+	for ( const path of [
+		'projectcreate',
+		'apis/library/gmail.googleapis.com',
+		'auth/overview',
+		'auth/audience',
+		'auth/clients/create',
+	] ) {
+		const link = steps.locator(
+			`a[href="https://console.cloud.google.com/${ path }"]`
+		);
+		await expect( link ).toHaveAttribute( 'target', '_blank' );
+		await expect( link ).toHaveAttribute( 'rel', 'noopener noreferrer' );
+	}
+
+	const google = page.locator( '[data-pegwork-transport="google"]' );
+	const copy = google.getByRole( 'button', { name: 'Copy' } );
+	await expect( copy ).toBeVisible();
+	await copy.click();
+	await expect( google.getByRole( 'status' ) ).toHaveText(
+		'Copied to the clipboard.'
+	);
+	const uri = await google.getByLabel( 'Redirect URI' ).inputValue();
+	expect( await page.evaluate( () => navigator.clipboard.readText() ) ).toBe(
+		uri
+	);
+
+	// The checklist collapses and expands by keyboard.
+	await steps.locator( 'summary' ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( steps ).not.toHaveAttribute( 'open', '' );
+	await page.keyboard.press( 'Enter' );
+	await expect( steps ).toHaveAttribute( 'open', '' );
+
+	// Other methods do not show it.
+	await page.getByRole( 'radio', { name: 'WordPress default' } ).check();
+	await expect( steps ).toBeHidden();
+	await page.getByRole( 'radio', { name: 'Google' } ).check();
+
+	for ( const width of [ 1280, 782 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await expectNoSeriousA11yViolations( page, AXE );
+	}
+	await page.setViewportSize( { width: 1280, height: 900 } );
+} );
